@@ -53,7 +53,7 @@
     {{-- DNS + TCP early so card poster requests don't pay full handshake cost.
          No crossorigin: posters are plain non-CORS <img> requests, which can't
          reuse an anonymous-CORS connection. --}}
-    <link rel="preconnect" href="https://img-cdn-proxy.shirokami.me">
+    <link rel="preconnect" href="https://img-cdn.shirokami.me">
     <link rel="dns-prefetch" href="https://img.shirokami.me">
     <link rel="dns-prefetch" href="https://img-cdn.shirokami.me">
     <link rel="dns-prefetch" href="https://akuma-player.xyz">

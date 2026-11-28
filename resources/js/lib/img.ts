@@ -1,117 +1,51 @@
 /**
- * Responsive image helpers built on the Bunny.net Optimizer.
- *
- * Source images live on Chevereto at img.shirokami.me / img-cdn.shirokami.me.
- * The Bunny Pull Zone at https://img-cdn-proxy.shirokami.me proxies the same
- * paths and runs Bunny Optimizer (https://docs.bunny.net/optimizer/dynamic-images/overview)
- * which transforms images on-demand: resize, quality, automatic WebP/AVIF
- * via Accept-header negotiation.
- *
- * Pattern:
- *   origin:  https://img.shirokami.me/images/2024/04/abc.png
- *   proxied: https://img-cdn-proxy.shirokami.me/images/2024/04/abc.png?width=720&quality=80
+ * Image URL helpers. Images are served straight from their origin
+ * (img-cdn.shirokami.me) — the Bunny optimizer pull zone is no longer used.
+ * Function names are kept so existing callers keep working; a URL that still
+ * points at the old proxy is mapped back to its origin.
  */
 
-const BUNNY_PROXY = 'https://img-cdn-proxy.shirokami.me';
-
-// Only `img-cdn.shirokami.me` URLs get rewritten to the Bunny pull zone
-// (`img-cdn-proxy.shirokami.me`) with optimizer params appended.
-// Every other host (img.shirokami.me, images.shirokami.me, external CDNs,
-// or URLs already on the proxy) passes through unchanged.
-const PROXIED_SOURCE_HOST = 'img-cdn.shirokami.me';
-
-/**
- * Strip an existing Chevereto variant suffix (.md / .th) so we always feed
- * the canonical original to Bunny — Bunny resizes from the largest source.
- */
-function stripVariant(url: string): string {
-    return url.replace(/\.(md|th)(\.[a-z0-9]+)$/i, '$2');
-}
+const LEGACY_PROXY_HOST = 'img-cdn-proxy.shirokami.me';
+const ORIGIN_HOST = 'img-cdn.shirokami.me';
 
 interface BunnyOptions {
     width?: number;
     height?: number;
     quality?: number;
     format?: 'auto' | 'webp' | 'avif' | 'jpeg' | 'png';
-    /** Bunny `aspect_ratio=W:H` — useful for cropped thumbs. */
     aspect?: string;
-    /** Bunny `crop=W,H,X,Y` — manual crop rectangle. */
     crop?: string;
-    /** Override the default 80 quality. */
     sharpen?: number;
 }
 
-/**
- * Build a Bunny Optimizer URL. Non-shirokami origins pass through unchanged
- * (e.g. cdn.myanimelist.net) — Bunny only proxies our own zones.
- */
+/** Direct image URL. Options are accepted and ignored (no resizer). */
 export function bunnyImg(
     url: string | null | undefined,
-    opts: BunnyOptions = {},
+    _opts: BunnyOptions = {},
 ): string | null {
+    void _opts;
     if (!url) return null;
-
-    let parsed: URL;
     try {
-        parsed = new URL(url);
+        const parsed = new URL(url);
+        if (parsed.hostname === LEGACY_PROXY_HOST) {
+            return `https://${ORIGIN_HOST}${parsed.pathname}`;
+        }
     } catch {
-        return url;
+        // not an absolute URL — pass through
     }
-
-    if (parsed.hostname !== PROXIED_SOURCE_HOST) {
-        // Only img-cdn.shirokami.me gets rewritten through the Bunny proxy.
-        // Everything else passes through.
-        return url;
-    }
-
-    const path = stripVariant(parsed.pathname);
-    const params = new URLSearchParams();
-    if (opts.width) params.set('width', String(opts.width));
-    if (opts.height) params.set('height', String(opts.height));
-    if (opts.aspect) params.set('aspect_ratio', opts.aspect);
-    if (opts.crop) params.set('crop', opts.crop);
-    if (opts.sharpen !== undefined) params.set('sharpen', String(opts.sharpen));
-    params.set('quality', String(opts.quality ?? 80));
-    // Bunny auto-negotiates WebP/AVIF when no explicit format param is set,
-    // so we only pin it when the caller wants a specific format.
-    if (opts.format && opts.format !== 'auto') {
-        params.set('format', opts.format);
-    }
-
-    // Preserve any pre-existing query params the upstream URL already had
-    // (e.g. signed-URL signatures) — only append our optimizer params.
-    parsed.search.replace(/^\?/, '').split('&').forEach((kv) => {
-        if (!kv) return;
-        const [k, v = ''] = kv.split('=');
-        if (k && !params.has(k)) params.append(k, v);
-    });
-
-    return `${BUNNY_PROXY}${path}?${params.toString()}`;
+    return url;
 }
 
-/**
- * Build a `srcset` from a list of widths. Each entry runs through Bunny so
- * the browser picks the smallest variant for the device's DPR + viewport.
- */
+/** No srcset without a resizer — every width would be the same file. */
 export function bunnySrcset(
-    url: string | null | undefined,
-    widths: number[],
-    opts: Omit<BunnyOptions, 'width'> = {},
+    _url: string | null | undefined,
+    _widths: number[],
+    _opts: Omit<BunnyOptions, 'width'> = {},
 ): string | null {
-    if (!url) return null;
-    const built = widths
-        .map((w) => {
-            const u = bunnyImg(url, { ...opts, width: w });
-            return u ? `${u} ${w}w` : null;
-        })
-        .filter((s): s is string => s !== null);
-    return built.length ? built.join(', ') : null;
+    void _opts;
+    return null;
 }
 
-/**
- * `src` for the default download. Pick the middle width so old browsers w/o
- * srcset still get a sane size instead of the full-resolution original.
- */
 export function bunnyDefault(
     url: string | null | undefined,
     width: number,
@@ -140,7 +74,7 @@ export const LANDSCAPE_SIZES =
 export const HERO_SIZES = '100vw';
 
 // Backward-compat alias — older callers used chevSrcset(url) with the
-// hard-coded th/md/original triple. New helpers go through Bunny.
+// hard-coded th/md/original triple.
 export function chevSrcset(url: string | null | undefined): string | null {
     return bunnySrcset(url, POSTER_WIDTHS);
 }

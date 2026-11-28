@@ -82,12 +82,11 @@ class ImageVariantServiceTest extends TestCase
         $this->assertNotNull(Cache::get('img_variant:'.md5(self::VARIANT).':probing'));
     }
 
-    public function test_bunny_proxied_images_are_never_probed_or_variant_resolved(): void
+    public function test_img_cdn_images_are_never_probed_or_variant_resolved(): void
     {
         Http::fake();
-        // Img::url() strips .md before Bunny sees the path, so resolving the
-        // variant here would be discarded downstream. This is the host almost
-        // every anime image lives on, so it is where the cost was.
+        // This is the host almost every anime image lives on; probing it is
+        // what pushed card-heavy pages to a 524.
         $url = 'https://img-cdn.shirokami.me/2026/07/27/abc.webp';
 
         $result = (new ImageVariantService)->getVariant($url, 'md');

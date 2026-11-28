@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Support\Img;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -30,12 +29,11 @@ class ImageVariantService
             return $url;
         }
 
-        // Img::url() strips .md/.th before handing the path to Bunny, which
-        // resizes from the canonical original — so for proxied images the
-        // variant we'd resolve here is discarded downstream. Probing for it was
-        // pure waste, and at ~3s a probe it was what dragged card-heavy pages
-        // past 30s and out to a 524.
-        if (Img::isProxied($url)) {
+        // Never probe img-cdn.shirokami.me — it is the host almost every anime
+        // image lives on, and probing it (a 3s HEAD per uncached image, held
+        // on an fpm worker even when deferred) is what dragged card-heavy
+        // pages past 30s and out to a 524. Its URLs are served as stored.
+        if (parse_url($url, PHP_URL_HOST) === 'img-cdn.shirokami.me') {
             return $url;
         }
 
