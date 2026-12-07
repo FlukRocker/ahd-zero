@@ -98,7 +98,7 @@
                             scrolling="no"
                             frameborder="0"
                             allowfullscreen
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture;"
+                            allow="accelerometer *; autoplay *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *"
                         ></iframe>
                     @else
                         <div class="absolute inset-0 flex items-center justify-center text-white/60">ไม่สามารถเล่นได้</div>

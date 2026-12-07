@@ -62,6 +62,19 @@ class EpisodePageTest extends TestCase
         $response->assertDontSee('id="app" data-page', false);
     }
 
+    public function test_player_iframe_grants_fullscreen_to_any_origin(): void
+    {
+        // The ads wrapper URL redirects to another host. A bare feature name
+        // in `allow` defaults to the src origin only, so fullscreen (and
+        // autoplay) were blocked in the page the redirect actually loads.
+        [$animeId, $ep1] = $this->seedAnimeWithEpisodes();
+
+        $response = $this->get("/anime/{$animeId}/episode/{$ep1}");
+
+        $response->assertSee('fullscreen *', false);
+        $response->assertSee('autoplay *', false);
+    }
+
     public function test_missing_episode_returns_404(): void
     {
         [$animeId] = $this->seedAnimeWithEpisodes();
