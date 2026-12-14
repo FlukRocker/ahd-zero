@@ -13,9 +13,10 @@ use Tests\TestCase;
  */
 class PlayerEmbedXssTest extends TestCase
 {
-    private function render(mixed $link): string
+    /** @param array<string, mixed> $extra */
+    private function render(mixed $link, array $extra = []): string
     {
-        $_GET = $link === null ? [] : ['link' => $link];
+        $_GET = ($link === null ? [] : ['link' => $link]) + $extra;
         ob_start();
         try {
             include base_path('public/player/embed.php');
@@ -33,6 +34,24 @@ class PlayerEmbedXssTest extends TestCase
 
         $this->assertStringContainsString('jwplayer("player")', $html);
         $this->assertStringContainsString(json_encode('https://player.example/watch/one?x=1&autoplay=1', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES), $html);
+        // An ad page: never indexed under its own URL.
+        $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow" />', $html);
+    }
+
+    public function test_the_pre_roll_waits_for_a_click_unless_the_page_already_had_one(): void
+    {
+        $link = base64_encode('https://player.example/watch/one');
+
+        // Opened bare, JW waits on its own cover as before.
+        $this->assertStringContainsString('autostart: false,', $this->render($link));
+
+        // The episode page loads the wrapper only after its own play button,
+        // so the pre-roll starts at once instead of asking for a second press.
+        $this->assertStringContainsString('autostart: true,', $this->render($link, ['autostart' => '1']));
+
+        // Anything else is not a request to start.
+        $this->assertStringContainsString('autostart: false,', $this->render($link, ['autostart' => ['1']]));
+        $this->assertStringContainsString('autostart: false,', $this->render($link, ['autostart' => 'yes']));
     }
 
     /** @return array<string, array{mixed}> */

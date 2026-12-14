@@ -75,6 +75,30 @@ class EpisodePageTest extends TestCase
         $response->assertSee('autoplay *', false);
     }
 
+    public function test_the_page_frames_the_player_itself_until_the_viewer_presses_play(): void
+    {
+        // Google renders the page but never presses play. Whatever it ends up
+        // with must be one iframe pointing at the player the VideoObject names,
+        // not the ads wrapper, which frames the player only after its pre-roll.
+        [$animeId, $ep1] = $this->seedAnimeWithEpisodes();
+
+        $html = (string) $this->get("/anime/{$animeId}/episode/{$ep1}")->getContent();
+
+        $this->assertSame(1, substr_count($html, '<iframe'), 'one player frame, no second ads frame');
+        $this->assertSame(1, preg_match('/<iframe\b[^>]*?\ssrc="([^"]+)"/', $html, $src));
+        $this->assertSame(1, preg_match('/"embedUrl":\s*"([^"]+)"/', $html, $embed));
+        $this->assertSame(str_replace('\/', '/', $embed[1]), html_entity_decode($src[1]));
+
+        // The ads wrapper is only reached through the cover's play button,
+        // and it starts the pre-roll itself so that press is the only one.
+        $this->assertSame(1, preg_match('/:src="mode === \'ads\' && started \? \'([^\']+)\'/', $html, $ads));
+        $adsUrl = (string) json_decode('"'.$ads[1].'"'); // @js escapes / and &
+        $this->assertStringContainsString('/player/embed.php?link=', $adsUrl);
+        $this->assertStringEndsWith('&autostart=1', $adsUrl);
+        $this->assertStringContainsString('data-player-cover', $html);
+        $this->assertStringContainsString('@click="started = true"', $html);
+    }
+
     public function test_missing_episode_returns_404(): void
     {
         [$animeId] = $this->seedAnimeWithEpisodes();

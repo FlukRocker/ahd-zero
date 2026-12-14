@@ -18,6 +18,9 @@
     $playerUrl = $currentEpisode['player_url'] ?? null;
     $adsEmbed = preg_replace('#^http://#i', 'https://', $playerConfig['adsEmbedUrl'] ?? 'https://animehdzero.net/player/embed.php');
     $srcAds = $playerUrl ? $adsEmbed . '?link=' . urlencode(base64_encode($playerUrl)) : null;
+    // Loaded only after the cover's play button, so the wrapper starts the
+    // pre-roll itself instead of waiting for a second press on JW's cover.
+    $srcAdsStart = $srcAds ? $srcAds . '&autostart=1' : null;
     $srcDirect = $playerUrl ? preg_replace('#^http://#i', 'https://', $playerUrl) : null;
 
     // PlayerService returns null when it can't resolve a watch URL, and the page
@@ -76,7 +79,7 @@
             <h1 class="font-display mt-3 leading-tight italic" style="font-size: clamp(32px, 4vw, 52px)">{{ $currentEpisode['list_title'] }}</h1>
         </div>
 
-        <div class="grid grid-cols-12 gap-6" x-data="{ mode: (localStorage.getItem('ahd.playerMode') === 'direct' ? 'direct' : 'ads'), set(m) { this.mode = m; try { localStorage.setItem('ahd.playerMode', m); } catch (e) {} } }">
+        <div class="grid grid-cols-12 gap-6" x-data="{ mode: (localStorage.getItem('ahd.playerMode') === 'direct' ? 'direct' : 'ads'), started: false, set(m) { if (m !== this.mode) this.started = false; this.mode = m; try { localStorage.setItem('ahd.playerMode', m); } catch (e) {} } }">
             <div class="col-span-12 lg:col-span-8">
                 @if (! empty($playerAds['top']))
                     <x-player-ad-slot :ads="$playerAds['top']" class="mb-3" />
@@ -85,11 +88,13 @@
                 <div class="relative w-full overflow-hidden rounded-2xl" style="aspect-ratio: 16/9; background: #000">
                     @if ($srcAds)
                         <iframe
-                            {{-- Static src so Google's video crawler sees a player without running JS.
-                                 Must stay in sync with the VideoObject embedUrl above. Alpine swaps
-                                 it to the ads wrapper on init for viewers in the default 'ads' mode. --}}
+                            {{-- The page frames the player itself until the viewer presses play:
+                                 that is what Google renders (it never clicks), so it must stay in
+                                 sync with the VideoObject embedUrl above. Only the cover's button
+                                 swaps it to the ads wrapper, which frames the player again after
+                                 the pre-roll. Identical for every visitor — no crawler branch. --}}
                             src="{{ $srcDirect }}"
-                            :src="mode === 'ads' ? @js($srcAds) : @js($srcDirect)"
+                            :src="mode === 'ads' && started ? @js($srcAdsStart) : @js($srcDirect)"
                             title="{{ $anime['cat_title'] }} — {{ $currentEpisode['list_title'] }}"
                             referrerpolicy="strict-origin-when-cross-origin"
                             class="absolute inset-0 h-full w-full"
@@ -98,6 +103,25 @@
                             allowfullscreen
                             allow="accelerometer *; autoplay *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *"
                         ></iframe>
+                        {{-- Main-player cover. x-cloak: with no JS there is no switch to make,
+                             so the plain player underneath stays usable. --}}
+                        <button
+                            type="button"
+                            data-player-cover
+                            x-cloak
+                            x-show="mode === 'ads' && !started"
+                            @click="started = true"
+                            class="absolute inset-0 z-10 flex h-full w-full cursor-pointer items-center justify-center"
+                            style="background: #000"
+                            aria-label="เล่น {{ $anime['cat_title'] }} — {{ $currentEpisode['list_title'] }}"
+                        >
+                            @if (! empty($anime['cat_image']))
+                                <img src="{{ $anime['cat_image'] }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-60" decoding="async">
+                            @endif
+                            <span class="relative flex h-20 w-20 items-center justify-center rounded-full" style="background: hsl(var(--accent)); color: #fff">
+                                <svg viewBox="0 0 24 24" class="ml-1 h-9 w-9" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                            </span>
+                        </button>
                     @else
                         <div class="absolute inset-0 flex items-center justify-center text-white/60">ไม่สามารถเล่นได้</div>
                     @endif
