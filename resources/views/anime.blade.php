@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', $anime['cat_title'])
+@section('title_prefix', 'ดูอนิเมะ ')
+@section('title_suffix', ' - '.config('app.name', 'Anime HD Zero'))
 @php
     // Lead with the title so a sub and a dub record don't ship the same
     // description — they share one synopsis, and the variant is the only thing

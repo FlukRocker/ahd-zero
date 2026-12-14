@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Anime;
 use App\Models\Episode;
 use App\Models\EpisodePlayerUrl;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -30,7 +32,7 @@ class SitemapController extends Controller
             $xml .= "<sitemap><loc>{$baseUrl}/sitemap-pages.xml</loc></sitemap>";
             $xml .= "<sitemap><loc>{$baseUrl}/sitemap-anime.xml</loc></sitemap>";
 
-            $episodeCount = Episode::query()->whereNull('deleted_at')->count();
+            $episodeCount = self::playableEpisodes()->count();
             $episodePages = (int) ceil($episodeCount / self::EPISODES_PER_SITEMAP);
             for ($p = 1; $p <= $episodePages; $p++) {
                 $xml .= "<sitemap><loc>{$baseUrl}/sitemap-episodes-{$p}.xml</loc></sitemap>";
@@ -76,11 +78,26 @@ class SitemapController extends Controller
             echo '<?xml version="1.0" encoding="UTF-8"?>';
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
 
+            // A series with no episodes is an empty shell: leave it to be
+            // found through links rather than submitting it. catagory_id is an
+            // unindexed varchar, so a correlated EXISTS per series took 76s on
+            // the real tables; one DISTINCT scan and a set lookup takes ~2s.
+            $withEpisodes = Cache::remember('sitemap:anime-with-episodes', 3600, fn (): array => Episode::query()
+                ->distinct()
+                ->pluck('catagory_id')
+                ->map(fn ($id): string => (string) $id)
+                ->flip()
+                ->all());
+
             Anime::query()
                 ->select('cat_id', 'cat_update', 'anime_slug')
                 ->orderByDesc('cat_update')
-                ->chunkById(1000, function ($animes) use ($baseUrl): void {
+                ->chunkById(1000, function ($animes) use ($baseUrl, $withEpisodes): void {
                     foreach ($animes as $anime) {
+                        if (! isset($withEpisodes[(string) $anime->cat_id])) {
+                            continue;
+                        }
+
                         $loc = "{$baseUrl}/anime/{$anime->cat_id}";
                         $lastmod = self::lastmod($anime->cat_update);
                         echo '<url>';
@@ -119,8 +136,7 @@ class SitemapController extends Controller
             // key. OFFSET per chunk made every chunk scan and discard all the
             // rows before it — 2.4s a chunk by the middle of a page, which is
             // what used to run the stream into the execution-time limit.
-            $cursor = Episode::query()
-                ->whereNull('deleted_at')
+            $cursor = self::playableEpisodes()
                 ->orderBy('list_id')
                 ->offset($offset)
                 ->limit(1)
@@ -140,8 +156,7 @@ class SitemapController extends Controller
 
             while ($processed < $limit) {
                 $take = min($chunkSize, $limit - $processed);
-                $rows = Episode::query()
-                    ->whereNull('deleted_at')
+                $rows = self::playableEpisodes()
                     ->select('list_id', 'catagory_id', 'adddate', 'list_title')
                     ->where('list_id', '>=', $cursor)
                     ->orderBy('list_id')
@@ -164,6 +179,13 @@ class SitemapController extends Controller
                     // URLs 404 — and a title containing "&" made the whole
                     // 45k-URL file fail to parse as XML.
                     if (! ctype_digit((string) $ep->catagory_id)) {
+                        continue;
+                    }
+
+                    // The stored URL was junk (a dash, a title): the page has no
+                    // player to show, so it renders noindex. Submitting it is
+                    // exactly the "submitted URL marked noindex" error.
+                    if (! isset($watchUrls[$ep->list_id])) {
                         continue;
                     }
 
@@ -194,9 +216,28 @@ class SitemapController extends Controller
     }
 
     /**
+     * Episodes with a stored player URL. An episode without one renders
+     * noindex (nothing to watch), so listing it in a sitemap only earns a
+     * "submitted URL marked noindex" error. The index counts with this same
+     * query, so the page count and the pages themselves agree.
+     *
+     * @return EloquentBuilder<Episode>
+     */
+    private static function playableEpisodes(): EloquentBuilder
+    {
+        return Episode::query()
+            ->whereNull('deleted_at')
+            ->whereExists(fn (Builder $q) => $q->selectRaw('1')
+                ->from('episode_player_urls')
+                ->whereColumn('episode_player_urls.list_id', 'yu_anime_list.list_id')
+                ->whereNotNull('episode_player_urls.watch_url')
+                ->where('episode_player_urls.watch_url', '!=', ''));
+    }
+
+    /**
      * Resolved player URLs, keyed by list_id. Only episodes that actually have
-     * a video come back — the rest get no <video:video>, which keeps the
-     * sitemap consistent with the noindex those pages already render.
+     * a video come back; an episode missing here is skipped by the caller,
+     * which keeps the sitemap consistent with the noindex that page renders.
      *
      * @param  array<int,int>  $listIds
      * @return array<int,string>

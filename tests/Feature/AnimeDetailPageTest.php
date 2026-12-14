@@ -104,6 +104,32 @@ class AnimeDetailPageTest extends TestCase
         $this->assertStringNotContainsString('<p>', $desc);
     }
 
+    public function test_title_tag_reads_watch_name_dash_brand_and_og_title_stays_bare(): void
+    {
+        $id = DB::table('yu_anime_catagory')->insertGetId([
+            'cat_title' => 'Spy x Family สปาย x แฟมิลี ซับไทย', 'cat_type' => 1, 'cat_update' => now(),
+        ]);
+
+        $html = $this->get("/anime/{$id}")->getContent();
+        preg_match('#<title>(.*?)</title>#s', $html, $t);
+        preg_match('#<meta property="og:title" content="(.*?)"#s', $html, $og);
+
+        $brand = config('app.name');
+        $this->assertSame("ดูอนิเมะ Spy x Family สปาย x แฟมิลี ซับไทย - {$brand}", $t[1] ?? '');
+        $this->assertSame('Spy x Family สปาย x แฟมิลี ซับไทย', $og[1] ?? '');
+    }
+
+    public function test_long_title_keeps_the_variant_ahead_of_the_brand(): void
+    {
+        $base = 'Tsuihou sareta Tensei Juukishi wa Game Chishiki de Musou suru เกิดใหม่เป็นอัศวินเกราะหนักผู้ถูกขับไล่ ';
+        [$title] = $this->seoFor($base.'พากย์ไทย');
+
+        // The brand is appended after the middle cut, so the trimmed name
+        // still ends in the variant rather than the brand eating the tail.
+        $this->assertStringEndsWith('พากย์ไทย - '.config('app.name'), $title);
+        $this->assertStringStartsWith('ดูอนิเมะ ', $title);
+    }
+
     public function test_related_anime_rail_lists_only_titles_we_host(): void
     {
         $mk = fn (string $title): int => DB::table('yu_anime_catagory')->insertGetId([

@@ -30,6 +30,10 @@
         $tail = mb_substr($seoTitle, -12);
         $titleTag = mb_substr($seoTitle, 0, 47).'…'.$tail;
     }
+    // Optional wording around the <title> only ("ดูอนิเมะ … - Anime HD Zero").
+    // Added after the cut so the variant stays the tail of the trimmed name,
+    // and kept off og:/twitter:title, which read better as the bare name.
+    $titleTag = $__env->yieldContent('title_prefix').$titleTag.$__env->yieldContent('title_suffix');
 @endphp
 
 <title>{{ $titleTag }}</title>
