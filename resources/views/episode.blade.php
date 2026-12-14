@@ -55,13 +55,11 @@
 
 @section('content')
 
-    <section class="mx-auto mt-8 max-w-[1440px] px-6 lg:px-10">
-        @if (! empty($adsBanners))
+    @if (! empty($adsBanners))
+        <section class="mx-auto mt-8 max-w-[1440px] px-6 lg:px-10">
             <x-ads-banner :banners="$adsBanners" />
-        @endif
-        <x-ads-network />
-        <x-ads-unit name="b468x60" :fit="true" style="margin-top:8px" />
-    </section>
+        </section>
+    @endif
 
     @if ($videoObject)
         <x-json-ld :data="$videoObject" />
@@ -165,8 +163,6 @@
         <x-comment-section type="episode" :id="$currentEpisode['list_id']" />
     </div>
     </x-content-with-sidebar>
-
-    <section class="mx-auto mt-8 max-w-[1440px] px-6 lg:px-10"><x-ads-unit name="b300x250" /></section>
 
     <x-ads-floating :payload="$floatingAds ?? null" />
 @endsection

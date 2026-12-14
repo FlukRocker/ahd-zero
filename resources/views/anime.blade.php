@@ -160,13 +160,11 @@
     {{-- Everything below the hero shares the sidebar column; the hero above
          keeps the full width so its preloaded LCP image is unaffected. --}}
     <x-content-with-sidebar>
-    <section class="mt-8">
-        @if (! empty($adsBanners))
+    @if (! empty($adsBanners))
+        <section class="mt-8">
             <x-ads-banner :banners="$adsBanners" />
-        @endif
-        <x-ads-network />
-        <x-ads-unit name="b468x60" :fit="true" style="margin-top:8px" />
-    </section>
+        </section>
+    @endif
 
     @if (! empty($anime['episode_list']))
         <section class="mt-10">
@@ -226,8 +224,6 @@
         <x-comment-section type="anime" :id="$anime['cat_id']" />
     </div>
     </x-content-with-sidebar>
-
-    <section class="mx-auto mt-8 max-w-[1440px] px-6 lg:px-10"><x-ads-unit name="b300x250" /></section>
 
     <x-ads-floating :payload="$floatingAds ?? null" />
 @endsection

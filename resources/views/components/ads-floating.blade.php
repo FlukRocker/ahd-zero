@@ -3,9 +3,7 @@
 @php
     $d = $payload ?? ['left' => null, 'right' => null, 'bottom' => []];
     $rel = fn ($r) => ($r ?? '') !== '' ? $r : 'nofollow noopener sponsored noreferrer ugc';
-    $units = (bool) config('ads.units_enabled');
-    $dock = $units && (string) config('ads.units.b320x50.key') !== '';
-    $has = ! empty($d['left']) || ! empty($d['right']) || ! empty($d['bottom']) || $units;
+    $has = ! empty($d['left']) || ! empty($d['right']) || ! empty($d['bottom']);
 @endphp
 
 @if ($has)
@@ -24,13 +22,7 @@
             @endif
         @endforeach
 
-        @if ($units)
-            {{-- Wide screens only: bauval skyscrapers in the gutters beside the content. --}}
-            <x-ads-unit name="b160x600" class="xu-rail" style="left:calc(50% - 720px - 176px)" />
-            <x-ads-unit name="b160x300" class="xu-rail" style="left:calc(50% + 720px + 16px)" />
-        @endif
-
-        @if (! empty($d['bottom']) || $dock)
+        @if (! empty($d['bottom']))
             <div class="floating-b">
                 <button type="button" class="strip-close" aria-label="ปิดโฆษณา" @click="show = false">×</button>
                 @foreach ($d['bottom'] as $it)
@@ -41,10 +33,6 @@
                             decoding="async">
                     </a>
                 @endforeach
-                @if ($dock)
-                    {{-- Same bar, same ×: the 320x50 network unit closes with the rest. --}}
-                    <div class="floating-b-dock"><x-ads-unit name="b320x50" /></div>
-                @endif
             </div>
         @endif
     </div>

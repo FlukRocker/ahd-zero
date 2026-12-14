@@ -858,10 +858,6 @@ input:focus-visible {
 .floating-b { position: fixed; bottom: 12px; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: calc(100% - 24px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; pointer-events: auto; }
 .floating-b-item { display: flex; align-items: center; justify-content: center; overflow: hidden; min-width: 0; flex: 0 1 min(474px, 100%); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
 .floating-b-item img { display: block; width: 100%; height: auto; max-height: 100px; object-fit: contain; }
-.floating-b-dock { display: flex; justify-content: center; flex: 0 0 auto; }
-.xu-unit { display: flex; justify-content: center; }
-.xu-rail { position: fixed; top: 96px; display: none; pointer-events: auto; }
-@media (min-width: 1800px) { .xu-rail { display: block; } }
 .strip-close { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: hsl(354 78% 56%); color: #fff; font-size: 18px; font-weight: 800; line-height: 1; border-radius: 50%; cursor: pointer; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.3); transition: background 0.15s; z-index: 2; }
 .strip-close:hover { background: hsl(354 78% 48%); }
 @media (max-width: 992px) {
