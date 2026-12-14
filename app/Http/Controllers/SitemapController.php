@@ -90,9 +90,10 @@ class SitemapController extends Controller
                 ->flip()
                 ->all());
 
+            // No orderBy: chunkById pages on "cat_id > last seen", so a
+            // cat_update DESC order ended the walk after ~1,200 of ~6,900 series.
             Anime::query()
                 ->select('cat_id', 'cat_update', 'anime_slug')
-                ->orderByDesc('cat_update')
                 ->chunkById(1000, function ($animes) use ($baseUrl, $withEpisodes): void {
                     foreach ($animes as $anime) {
                         if (! isset($withEpisodes[(string) $anime->cat_id])) {

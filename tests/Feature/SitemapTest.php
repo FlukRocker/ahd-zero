@@ -165,6 +165,30 @@ class SitemapTest extends TestCase
         $this->assertStringNotContainsString("/anime/{$empty}</loc>", $xml);
     }
 
+    public function test_anime_sitemap_lists_every_series_across_chunks(): void
+    {
+        // Newer ids carry newer dates, the shape that made a date-ordered
+        // chunkById stop after its first 1000-row chunk.
+        $series = [];
+        for ($i = 1; $i <= 1100; $i++) {
+            $series[] = ['cat_title' => "S{$i}", 'cat_type' => 1, 'cat_update' => now()->subDays(2000 - $i)];
+        }
+        foreach (array_chunk($series, 500) as $batch) {
+            DB::table('yu_anime_catagory')->insert($batch);
+        }
+        $episodes = DB::table('yu_anime_catagory')->pluck('cat_id')->map(fn ($id) => [
+            'catagory_id' => $id, 'list_title' => 'EP 1', 'uuid' => "u{$id}",
+            'list_url' => "https://example.com/{$id}", 'adddate' => now(),
+        ])->all();
+        foreach (array_chunk($episodes, 500) as $batch) {
+            DB::table('yu_anime_list')->insert($batch);
+        }
+
+        $xml = $this->get('/sitemap-anime.xml')->streamedContent();
+
+        $this->assertSame(1100, substr_count($xml, '<loc>'));
+    }
+
     public function test_anime_sitemap_leaves_out_series_whose_episodes_are_all_deleted(): void
     {
         $listId = $this->seedEpisode(null);
