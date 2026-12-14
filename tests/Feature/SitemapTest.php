@@ -163,6 +163,17 @@ class SitemapTest extends TestCase
 
         $this->assertStringContainsString("/anime/{$withEpisodes}</loc>", $xml);
         $this->assertStringNotContainsString("/anime/{$empty}</loc>", $xml);
+    }
+
+    public function test_anime_sitemap_leaves_out_series_whose_episodes_are_all_deleted(): void
+    {
+        $listId = $this->seedEpisode(null);
+        $animeId = DB::table('yu_anime_list')->where('list_id', $listId)->value('catagory_id');
+        DB::table('yu_anime_list')->where('list_id', $listId)->update(['deleted_at' => now()]);
+
+        $xml = $this->get('/sitemap-anime.xml')->streamedContent();
+
+        $this->assertStringNotContainsString("/anime/{$animeId}</loc>", $xml);
         $this->assertStringEndsWith('</urlset>', $xml);
     }
 

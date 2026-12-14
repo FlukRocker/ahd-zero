@@ -83,6 +83,7 @@ class SitemapController extends Controller
             // unindexed varchar, so a correlated EXISTS per series took 76s on
             // the real tables; one DISTINCT scan and a set lookup takes ~2s.
             $withEpisodes = Cache::remember('sitemap:anime-with-episodes', 3600, fn (): array => Episode::query()
+                ->whereNull('deleted_at')
                 ->distinct()
                 ->pluck('catagory_id')
                 ->map(fn ($id): string => (string) $id)
