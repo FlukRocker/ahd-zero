@@ -23,6 +23,7 @@ return new class extends Migration
             $table->uuid('uuid')->nullable();
             $table->string('file_src')->nullable();
             $table->string('list_url')->nullable();
+            $table->text('list_desc')->nullable();
             $table->timestamp('adddate')->nullable();
             $table->softDeletes();
             $table->index('catagory_id');

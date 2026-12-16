@@ -212,6 +212,22 @@ class SitemapTest extends TestCase
         $this->assertStringNotContainsString('<video:video>', $xml);
     }
 
+    public function test_an_episodes_own_synopsis_is_its_video_description(): void
+    {
+        $withOwn = $this->seedEpisode('https://app.akuma-stream.com/watch/own');
+        DB::table('yu_anime_list')->where('list_id', $withOwn)
+            ->update(['list_desc' => '<p>ตอนนี้&nbsp;มีเรื่องย่อเอง</p>']);
+        // A blank one is no synopsis: the series' text is used instead.
+        $blank = $this->seedEpisode('https://app.akuma-stream.com/watch/blank');
+        DB::table('yu_anime_list')->where('list_id', $blank)
+            ->update(['list_desc' => '<p>&nbsp;</p>']);
+
+        $xml = $this->get('/sitemap-episodes-1.xml')->streamedContent();
+
+        $this->assertStringContainsString("<video:description>ตอนนี้\u{00A0}มีเรื่องย่อเอง</video:description>", $xml);
+        $this->assertSame(1, substr_count($xml, '<video:description>เรื่องย่อ</video:description>'));
+    }
+
     public function test_video_title_and_description_are_xml_escaped(): void
     {
         $animeId = DB::table('yu_anime_catagory')->insertGetId([

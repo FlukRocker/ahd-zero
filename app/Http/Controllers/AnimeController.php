@@ -308,6 +308,7 @@ class AnimeController extends Controller
                 'list_id' => $currentEpisodeRow->list_id,
                 'list_title' => $currentEpisodeRow->list_title,
                 'uuid' => $currentEpisodeRow->uuid,
+                'list_desc' => $currentEpisodeRow->list_desc,
                 'player_url' => $playerUrl,
                 'upload_date_iso' => $currentEpisodeRow->adddate?->toIso8601String(),
             ],

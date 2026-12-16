@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $uuid
  * @property string|null $file_src
  * @property string|null $list_url
+ * @property string|null $list_desc admin-entered synopsis HTML for this episode
  * @property \Illuminate\Support\Carbon|null $adddate
  */
 class Episode extends Model

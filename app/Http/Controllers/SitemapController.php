@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Anime;
 use App\Models\Episode;
 use App\Models\EpisodePlayerUrl;
+use App\Support\Synopsis;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Response;
@@ -159,7 +160,7 @@ class SitemapController extends Controller
             while ($processed < $limit) {
                 $take = min($chunkSize, $limit - $processed);
                 $rows = self::playableEpisodes()
-                    ->select('list_id', 'catagory_id', 'adddate', 'list_title')
+                    ->select('list_id', 'catagory_id', 'adddate', 'list_title', 'list_desc')
                     ->where('list_id', '>=', $cursor)
                     ->orderBy('list_id')
                     ->limit($take)
@@ -306,10 +307,10 @@ class SitemapController extends Controller
         }
 
         $title = trim($meta['title'].' — '.$ep->list_title);
-        // Google rejects an empty description, so fall back to the title.
-        // Decode first: the imported synopses carry entities, and shipping
-        // "&nbsp;" as literal text is worse than shipping the character.
-        $description = trim(html_entity_decode(strip_tags((string) $meta['desc']), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?: $title;
+        // The episode's own synopsis, else the series', picked the same way
+        // the page's VideoObject picks it. Google rejects an empty
+        // description, so a series without one falls back to the title.
+        $description = Synopsis::text(Synopsis::pick($ep->list_desc, $meta['desc'])) ?: $title;
 
         return '<video:video>'
             .'<video:thumbnail_loc>'.self::xml($thumbnail).'</video:thumbnail_loc>'

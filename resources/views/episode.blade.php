@@ -3,8 +3,13 @@
 @php
     use App\Support\CardPresenter;
     use App\Support\Schema;
+    use App\Support\Synopsis;
 
     $pageTitle = $anime['cat_title'] . ' — ' . $currentEpisode['list_title'];
+
+    // The episode's own synopsis when it has one, else the series'. The
+    // sitemap's <video:description> picks the same way, so both agree.
+    $synopsis = Synopsis::pick($currentEpisode['list_desc'] ?? null, $anime['cat_desc'] ?? null);
 
     $eps = collect($episodes)->values()->all();
     $curIdx = collect($eps)->search(fn ($e) => $e['list_id'] == $currentEpisode['list_id']);
@@ -30,9 +35,9 @@
     $videoObject = $srcDirect
         ? Schema::videoObject([
             'name' => $pageTitle,
-            // Decoded because the imported synopses carry entities, which
-            // would otherwise reach the JSON-LD as literal "&nbsp;".
-            'description' => $anime['cat_desc'] ? html_entity_decode(strip_tags($anime['cat_desc']), ENT_QUOTES | ENT_HTML5, 'UTF-8') : null,
+            // Plain text: the imported synopses carry entities, which would
+            // otherwise reach the JSON-LD as literal "&nbsp;".
+            'description' => $synopsis !== null ? Synopsis::text($synopsis) : null,
             'thumbnailUrl' => $anime['cat_image'] ?? null,
             'uploadDate' => $currentEpisode['upload_date_iso'] ?? null,
             // Use the https-normalised URL so embedUrl matches the iframe src exactly.
@@ -145,11 +150,11 @@
                     <x-player-ad-slot :ads="$playerAds['bottom']" class="mt-4" />
                 @endif
 
-                @if (! empty($anime['cat_desc']))
+                @if ($synopsis !== null)
                     <div class="mt-8">
                         <div class="mb-2 font-mono text-[10px] tracking-[0.22em] uppercase" style="color: hsl(var(--fg-faint))">เรื่องย่อ</div>
-                        {{-- cat_desc is trusted HTML from the admin/import pipeline. --}}
-                        <div class="anime-desc max-w-3xl text-[14px]" style="color: hsl(var(--fg-muted))">{!! $anime['cat_desc'] !!}</div>
+                        {{-- list_desc / cat_desc are trusted HTML from the admin/import pipeline. --}}
+                        <div class="anime-desc max-w-3xl text-[14px]" style="color: hsl(var(--fg-muted))">{!! $synopsis !!}</div>
                     </div>
                 @endif
             </div>

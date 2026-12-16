@@ -195,4 +195,45 @@ class EpisodePageTest extends TestCase
         $response->assertDontSee('src="-"', false);
         $response->assertSee('src="https://example.com/watch/one"', false);
     }
+
+    public function test_the_page_shows_the_episodes_own_synopsis_over_the_series(): void
+    {
+        [$animeId, $ep1] = $this->seedAnimeWithEpisodes();
+        DB::table('yu_anime_list')->where('list_id', $ep1)
+            ->update(['list_desc' => '<p>Episode one&nbsp;plot.</p>']);
+
+        $response = $this->get("/anime/{$animeId}/episode/{$ep1}");
+
+        $response->assertOk();
+        $response->assertSee('<p>Episode one&nbsp;plot.</p>', false);
+        $response->assertDontSee('Synopsis.', false);
+        // Plain text, entities decoded, so the JSON-LD carries no "&nbsp;".
+        $this->assertSame("Episode one\u{00A0}plot.", $this->videoObjectOf($response->getContent())['description'] ?? null);
+    }
+
+    public function test_an_episode_with_a_blank_synopsis_falls_back_to_the_series(): void
+    {
+        [$animeId, $ep1] = $this->seedAnimeWithEpisodes();
+        DB::table('yu_anime_list')->where('list_id', $ep1)
+            ->update(['list_desc' => "<p>&nbsp;</p>\n"]);
+
+        $response = $this->get("/anime/{$animeId}/episode/{$ep1}");
+
+        $response->assertOk();
+        $response->assertSee('<p>Synopsis.</p>', false);
+        $this->assertSame('Synopsis.', $this->videoObjectOf($response->getContent())['description'] ?? null);
+    }
+
+    /** The page's VideoObject JSON-LD, decoded. */
+    private function videoObjectOf(string $html): array
+    {
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+        foreach ($m[1] as $json) {
+            $data = json_decode($json, true);
+            if (($data['@type'] ?? null) === 'VideoObject') {
+                return $data;
+            }
+        }
+        $this->fail('No VideoObject JSON-LD on the page.');
+    }
 }

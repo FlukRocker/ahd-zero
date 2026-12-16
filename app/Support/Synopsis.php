@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Picks and flattens the admin-entered synopsis HTML (`cat_desc` on a series,
+ * `list_desc` on an episode). The episode page, its VideoObject and the
+ * episode sitemap all go through here, so they agree on which text an
+ * episode gets.
+ */
+final class Synopsis
+{
+    /**
+     * The first candidate with visible text, as stored HTML. A blank one such
+     * as "<p>&nbsp;</p>" is skipped, so an episode with no real synopsis of
+     * its own falls back to its series'.
+     */
+    public static function pick(?string ...$candidates): ?string
+    {
+        foreach ($candidates as $html) {
+            if (self::text($html) !== '') {
+                return $html;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Plain text: tags stripped and entities decoded (the imported synopses
+     * carry "&nbsp;" and friends), with the edges trimmed. trim() alone keeps
+     * U+00A0 and zero-width spaces, which would make a blank synopsis count
+     * as text.
+     */
+    public static function text(?string $html): string
+    {
+        $text = html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return preg_replace('/^[\s\x{00A0}\x{200B}]+|[\s\x{00A0}\x{200B}]+$/u', '', $text) ?? '';
+    }
+}
