@@ -228,6 +228,45 @@ class SitemapTest extends TestCase
         $this->assertSame(1, substr_count($xml, '<video:description>เรื่องย่อ</video:description>'));
     }
 
+    /**
+     * A full synopsis in every video entry put a sitemap file at 92 MB,
+     * past Google's 50 MB cap. The cut must not split "ที่" (consonant, vowel,
+     * tone mark), or the description ends in a stray mark.
+     */
+    public function test_a_long_video_description_is_cut_at_a_whole_thai_character(): void
+    {
+        $listId = $this->seedEpisode('https://app.akuma-stream.com/watch/long');
+        DB::table('yu_anime_list')->where('list_id', $listId)
+            ->update(['list_desc' => str_repeat('ก', 298).'ที่'.str_repeat('ข', 10)]);
+
+        $xml = $this->get('/sitemap-episodes-1.xml')->streamedContent();
+
+        $this->assertStringContainsString(
+            '<video:description>'.str_repeat('ก', 298).'ที่…</video:description>',
+            $xml,
+        );
+    }
+
+    public function test_episodes_are_split_across_files_of_the_page_size(): void
+    {
+        config(['sitemap.episodes_per_page' => 2]);
+        $ids = [
+            $this->seedEpisode('https://app.akuma-stream.com/watch/a'),
+            $this->seedEpisode('https://app.akuma-stream.com/watch/b'),
+            $this->seedEpisode('https://app.akuma-stream.com/watch/c'),
+        ];
+
+        $index = $this->get('/sitemap.xml')->getContent();
+        $first = $this->get('/sitemap-episodes-1.xml')->streamedContent();
+        $second = $this->get('/sitemap-episodes-2.xml')->streamedContent();
+
+        $this->assertStringContainsString('sitemap-episodes-2.xml', $index);
+        $this->assertStringNotContainsString('sitemap-episodes-3.xml', $index);
+        $this->assertSame(2, substr_count($first, '<url>'));
+        $this->assertSame(1, substr_count($second, '<url>'));
+        $this->assertStringContainsString("/episode/{$ids[2]}</loc>", $second);
+    }
+
     public function test_video_title_and_description_are_xml_escaped(): void
     {
         $animeId = DB::table('yu_anime_catagory')->insertGetId([

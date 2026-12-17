@@ -74,7 +74,7 @@ HSL triplets on `:root` in `resources/css/app.css`: `--bg`, `--fg`, `--accent`, 
 ### SEO
 Every public page calls `useSeo(() => ({ title, description, image, type, robots, schema }))` from `@/composables/useSeo`. Emits canonical link + OG/Twitter tags + JSON-LD via `@unhead/vue`. Schema builders in `@/lib/schema` (WebSite, Organization, TVSeries, VideoObject, BreadcrumbList).
 
-Sitemaps streamed via `SitemapController` (`/sitemap.xml` index, paginated episodes 45k/page, hour-cached). Robots.txt allows AI crawlers explicitly.
+Sitemaps streamed via `SitemapController` (`/sitemap.xml` index, paginated episodes 20k/page so a file stays under Google's 50 MB cap, hour-cached). Robots.txt allows AI crawlers explicitly.
 
 ### Site/registration toggle
 Two-layer flag in `App\Support\SiteSettings::registrationEnabled()`:

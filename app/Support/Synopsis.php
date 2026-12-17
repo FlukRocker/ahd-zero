@@ -38,4 +38,22 @@ final class Synopsis
 
         return preg_replace('/^[\s\x{00A0}\x{200B}]+|[\s\x{00A0}\x{200B}]+$/u', '', $text) ?? '';
     }
+
+    /**
+     * At most $max characters, cut between whole Thai characters: \X keeps a
+     * consonant with its vowel and tone marks, where mb_substr() could strand
+     * a tone mark at the end. A cut text ends in "…" (counted in $max).
+     */
+    public static function excerpt(string $text, int $max): string
+    {
+        if (mb_strlen($text) <= $max) {
+            return $text;
+        }
+
+        if (preg_match('/^\X{0,'.($max - 1).'}/u', $text, $m) !== 1) {
+            return mb_substr($text, 0, $max - 1).'…';
+        }
+
+        return rtrim($m[0]).'…';
+    }
 }

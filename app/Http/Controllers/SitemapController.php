@@ -21,7 +21,15 @@ use function response;
 
 class SitemapController extends Controller
 {
-    private const EPISODES_PER_SITEMAP = 45000;
+    /**
+     * Google caps a sitemap file at 50 MB. Nearly every listed episode carries
+     * a video entry (~1.6 KB of mostly Thai text), so 45k a file came to
+     * 92 MB; 20k keeps a file near 35 MB.
+     */
+    private const EPISODES_PER_SITEMAP = 20000;
+
+    /** Characters of synopsis in a <video:description>. */
+    private const VIDEO_DESCRIPTION_MAX = 300;
 
     public function index(): Response
     {
@@ -34,7 +42,7 @@ class SitemapController extends Controller
             $xml .= "<sitemap><loc>{$baseUrl}/sitemap-anime.xml</loc></sitemap>";
 
             $episodeCount = self::playableEpisodes()->count();
-            $episodePages = (int) ceil($episodeCount / self::EPISODES_PER_SITEMAP);
+            $episodePages = (int) ceil($episodeCount / self::episodesPerPage());
             for ($p = 1; $p <= $episodePages; $p++) {
                 $xml .= "<sitemap><loc>{$baseUrl}/sitemap-episodes-{$p}.xml</loc></sitemap>";
             }
@@ -127,8 +135,8 @@ class SitemapController extends Controller
         abort_if($page < 1, 404);
 
         $baseUrl = config('app.url');
-        $offset = ($page - 1) * self::EPISODES_PER_SITEMAP;
-        $limit = self::EPISODES_PER_SITEMAP;
+        $limit = self::episodesPerPage();
+        $offset = ($page - 1) * $limit;
 
         return new StreamedResponse(function () use ($baseUrl, $offset, $limit): void {
             echo '<?xml version="1.0" encoding="UTF-8"?>';
@@ -315,7 +323,7 @@ class SitemapController extends Controller
         return '<video:video>'
             .'<video:thumbnail_loc>'.self::xml($thumbnail).'</video:thumbnail_loc>'
             .'<video:title>'.self::xml(self::clamp($title, 100)).'</video:title>'
-            .'<video:description>'.self::xml(self::clamp($description, 2048)).'</video:description>'
+            .'<video:description>'.self::xml(Synopsis::excerpt($description, self::VIDEO_DESCRIPTION_MAX)).'</video:description>'
             .'<video:player_loc>'.self::xml($watchUrl).'</video:player_loc>'
             .'<video:family_friendly>yes</video:family_friendly>'
             .'<video:live>no</video:live>'
@@ -334,6 +342,12 @@ class SitemapController extends Controller
         }
 
         return $date->toIso8601String();
+    }
+
+    /** Overridable so tests can page through a handful of rows. */
+    private static function episodesPerPage(): int
+    {
+        return (int) config('sitemap.episodes_per_page', self::EPISODES_PER_SITEMAP);
     }
 
     private static function xml(string $value): string
