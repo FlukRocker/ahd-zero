@@ -12,7 +12,7 @@
                 <div class="mt-3 font-mono text-[13px]" style="color: hsl(var(--fg-faint))">{{ $item['kanji'] }}</div>
             @endif
             <div class="mt-6 flex items-center gap-3">
-                <a href="{{ $item['href'] }}" class="btn btn-primary">▶ ดูเลย</a>
+                <a href="{{ $item['href'] }}" class="btn btn-primary">▶ รายชื่อตอน</a>
                 @if ($item['ep'])
                     <span class="font-mono text-[13px]" style="color: hsl(var(--fg-muted))">{{ $item['ep'] }}</span>
                 @endif

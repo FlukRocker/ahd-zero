@@ -49,6 +49,24 @@ class AnimeDetailPageTest extends TestCase
         $response->assertDontSee('id="app" data-page', false);
     }
 
+    public function test_the_episode_list_button_jumps_to_the_episode_list(): void
+    {
+        $id = DB::table('yu_anime_catagory')->insertGetId([
+            'cat_title' => 'Button Anime',
+            'cat_type' => 1,
+            'cat_update' => now(),
+        ]);
+        DB::table('yu_anime_list')->insert([
+            ['catagory_id' => $id, 'list_title' => 'ตอนที่ 1', 'uuid' => 'u1', 'adddate' => now()],
+        ]);
+
+        $html = $this->get('/anime/'.$id)->getContent();
+
+        $this->assertStringContainsString('<a href="#episodes" class="btn btn-primary">▶ รายชื่อตอน</a>', $html);
+        $this->assertStringContainsString('<section id="episodes"', $html);
+        $this->assertStringNotContainsString('ดูตอนนี้', $html);
+    }
+
     public function test_missing_anime_returns_404(): void
     {
         $this->get('/anime/99999')->assertStatus(404);

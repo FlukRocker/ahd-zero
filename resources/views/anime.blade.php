@@ -130,7 +130,7 @@
 
                 <div class="mb-8 flex flex-wrap items-center gap-3">
                     @if ($firstEp)
-                        <a href="/anime/{{ $anime['cat_id'] }}/episode/{{ $firstEp['list_id'] }}" class="btn btn-primary">▶ ดูตอนนี้</a>
+                        <a href="#episodes" class="btn btn-primary">▶ รายชื่อตอน</a>
                     @endif
                     <x-bookmark-button :cat-id="$anime['cat_id']" :bookmarked="$bookmarked" />
                 </div>
@@ -169,7 +169,7 @@
     @endif
 
     @if (! empty($anime['episode_list']))
-        <section class="mt-10">
+        <section id="episodes" class="mt-10 scroll-mt-24">
             <x-section-header eyebrow="สตรีม" :title="'ตอนทั้งหมด (' . count($anime['episode_list']) . ')'" />
             <div class="grid gap-2" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));">
                 @foreach ($anime['episode_list'] as $ep)
