@@ -247,6 +247,18 @@ class SitemapTest extends TestCase
         );
     }
 
+    /** 900 code points but only 300 characters: nothing to cut. */
+    public function test_a_thai_description_of_300_characters_is_left_whole(): void
+    {
+        $listId = $this->seedEpisode('https://app.akuma-stream.com/watch/marks');
+        DB::table('yu_anime_list')->where('list_id', $listId)
+            ->update(['list_desc' => str_repeat('ที่', 300)]);
+
+        $xml = $this->get('/sitemap-episodes-1.xml')->streamedContent();
+
+        $this->assertStringContainsString('<video:description>'.str_repeat('ที่', 300).'</video:description>', $xml);
+    }
+
     public function test_episodes_are_split_across_files_of_the_page_size(): void
     {
         config(['sitemap.episodes_per_page' => 2]);

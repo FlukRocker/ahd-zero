@@ -46,7 +46,13 @@ final class Synopsis
      */
     public static function excerpt(string $text, int $max): string
     {
+        // Code points never undercount characters, so this skips the regex
+        // for most text; Thai with vowel/tone marks needs the real count.
         if (mb_strlen($text) <= $max) {
+            return $text;
+        }
+        $characters = preg_match_all('/\X/u', $text);
+        if ($characters !== false && $characters <= $max) {
             return $text;
         }
 
