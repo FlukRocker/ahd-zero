@@ -36,6 +36,8 @@ class CategoryController extends Controller
 
             return $query->paginate(24);
         });
+        // The cached paginator remembers the host that filled the cache.
+        $anime->withPath($request->url());
 
         $categoryName = $this->typeNames[$typeInt] ?? 'อนิเมะทั้งหมด';
 

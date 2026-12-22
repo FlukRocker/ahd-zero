@@ -7,6 +7,7 @@ use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackPageView;
+use App\Http\Middleware\UseRequestDomain;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // (covers `php artisan serve` / php-fpm-served static; nginx fronts
         // typically serve these directly and need a separate config block).
         $middleware->prepend(CacheBuildAssets::class);
+        $middleware->append(UseRequestDomain::class);
 
         $middleware->alias([
             'auth.memberOrAdmin' => AuthenticateMemberOrAdmin::class,

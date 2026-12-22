@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\AppUrls;
+
 return [
 
     /*
@@ -41,7 +43,7 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            'url' => AppUrls::parse(env('APP_URL'))[0].'/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

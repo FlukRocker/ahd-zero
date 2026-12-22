@@ -32,6 +32,8 @@ class IndexController extends Controller
 
             return $result;
         });
+        // The cached paginator remembers the host that filled the cache.
+        $anime->withPath(request()->url());
 
         $recommended = Cache::remember('featured:recommended', 60, fn () => $this->getFeatured('recommended'));
 

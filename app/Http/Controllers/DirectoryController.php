@@ -26,6 +26,8 @@ class DirectoryController extends Controller
 
             return $query->orderBy('name')->paginate(48);
         });
+        // The cached paginator remembers the host that filled the cache.
+        $studios->withPath($request->url());
 
         return view('directory.studios', [
             'studios' => $studios,
@@ -48,6 +50,8 @@ class DirectoryController extends Controller
 
             return $query->orderBy('name')->paginate(48);
         });
+        // The cached paginator remembers the host that filled the cache.
+        $voiceActors->withPath($request->url());
 
         return view('directory.voice-actors', [
             'voiceActors' => $voiceActors,
@@ -70,6 +74,8 @@ class DirectoryController extends Controller
 
             return $query->orderBy('name')->paginate(48);
         });
+        // The cached paginator remembers the host that filled the cache.
+        $staffList->withPath($request->url());
 
         return view('directory.staff', [
             'staffList' => $staffList,

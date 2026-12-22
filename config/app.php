@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\AppUrls;
+
 return [
 
     /*
@@ -63,9 +65,14 @@ return [
     | the Artisan command line tool. You should set this to the root of
     | the application so that it's available within Artisan commands.
     |
+    | APP_URL may list several domains, comma-separated. The first is the
+    | primary; UseRequestDomain switches `url` to the domain being visited.
+    |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    'url' => AppUrls::parse(env('APP_URL'))[0],
+
+    'urls' => AppUrls::parse(env('APP_URL')),
 
     /*
     |--------------------------------------------------------------------------

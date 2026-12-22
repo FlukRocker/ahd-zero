@@ -81,5 +81,8 @@ Two-layer flag in `App\Support\SiteSettings::registrationEnabled()`:
 1. `config('site.registration_enabled')` — env-driven hard cap (`REGISTRATION_ENABLED=false` to lock OFF)
 2. `storage/app/site_settings.json` — admin Site Settings UI override (cannot exceed env cap)
 
+### Multiple domains
+`APP_URL` may be a comma-separated list (`https://ahdzero.com,https://ahdzeroo.com`), primary first. `config('app.urls')` is the list; `config('app.url')` is always a single URL, switched per request by `UseRequestDomain` to the visited domain (primary for the console, mail and unknown hosts). **Never read `env('APP_URL')` directly.** Anything cached that contains an absolute URL needs the host in its key (see `SitemapController::domainKey`), and cached paginators need `->withPath($request->url())` after the read. Each domain also has to be in `REVERB_APP_ALLOWED_ORIGINS`.
+
 ### Cache (shared Redis)
 Cache and sessions share a Redis instance with kurokami. `CACHE_PREFIX` keeps keys distinct (set per app via env). `SiteSettingsController::clearCache` uses `SCAN`+`DEL` matching the local prefix only — **never `FLUSHDB`** — to avoid wiping kurokami's cache.

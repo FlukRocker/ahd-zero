@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Support\AppUrls;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -9,7 +10,6 @@ use function array_map;
 use function config;
 use function in_array;
 use function is_string;
-use function parse_url;
 use function preg_match_all;
 use function strtolower;
 
@@ -84,11 +84,12 @@ class NoExternalLinks implements ValidationRule
     {
         $hosts = self::ALLOWED_HOSTS;
 
-        $appUrl = (string) config('app.url', '');
-        if ($appUrl !== '') {
-            $parsed = parse_url($appUrl, PHP_URL_HOST);
-            if (is_string($parsed) && $parsed !== '' && ! in_array($parsed, $hosts, true)) {
-                $hosts[] = $parsed;
+        /** @var list<string> $appUrls */
+        $appUrls = [(string) config('app.url', ''), ...config('app.urls', [])];
+        foreach ($appUrls as $appUrl) {
+            $host = AppUrls::host($appUrl);
+            if ($host !== '' && ! in_array($host, $hosts, true)) {
+                $hosts[] = $host;
             }
         }
 

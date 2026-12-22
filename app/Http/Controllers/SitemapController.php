@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Anime;
 use App\Models\Episode;
 use App\Models\EpisodePlayerUrl;
+use App\Support\AppUrls;
 use App\Support\Synopsis;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
@@ -31,9 +32,15 @@ class SitemapController extends Controller
     /** Characters of synopsis in a <video:description>. */
     private const VIDEO_DESCRIPTION_MAX = 300;
 
+    /** These entries hold absolute URLs, so each domain needs its own copy. */
+    private static function domainKey(string $key): string
+    {
+        return $key.':'.AppUrls::host((string) config('app.url'));
+    }
+
     public function index(): Response
     {
-        $content = Cache::remember('sitemap:index', 3600, function (): string {
+        $content = Cache::remember(self::domainKey('sitemap:index'), 3600, function (): string {
             $baseUrl = config('app.url');
 
             $xml = '<?xml version="1.0" encoding="UTF-8"?>';
@@ -57,7 +64,7 @@ class SitemapController extends Controller
 
     public function pages(): Response
     {
-        $content = Cache::remember('sitemap:pages', 3600, function (): string {
+        $content = Cache::remember(self::domainKey('sitemap:pages'), 3600, function (): string {
             $baseUrl = config('app.url');
 
             $xml = '<?xml version="1.0" encoding="UTF-8"?>';

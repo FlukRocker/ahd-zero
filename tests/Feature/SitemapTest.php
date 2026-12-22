@@ -145,7 +145,7 @@ class SitemapTest extends TestCase
 
         $this->get('/sitemap.xml')->assertOk()->assertDontSee('sitemap-episodes-1.xml', false);
 
-        Cache::forget('sitemap:index');
+        Cache::forget('sitemap:index:'.parse_url((string) config('app.url'), PHP_URL_HOST));
         $this->seedEpisode('https://app.akuma-stream.com/watch/abc');
 
         $this->get('/sitemap.xml')->assertOk()->assertSee('sitemap-episodes-1.xml', false);

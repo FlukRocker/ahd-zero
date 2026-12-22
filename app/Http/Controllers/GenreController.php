@@ -28,6 +28,8 @@ class GenreController extends Controller
             ->whereHas('genres', fn ($q) => $q->where('tags.id', $genre->id))
             ->orderByDesc('cat_update')
             ->paginate(24));
+        // The cached paginator remembers the host that filled the cache.
+        $anime->withPath($request->url());
 
         return view('genre', [
             'anime' => $anime,
