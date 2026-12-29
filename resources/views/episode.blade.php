@@ -53,13 +53,14 @@
 @if (! empty($anime['cat_image']))
     @section('og_image', $anime['cat_image'])
 @endif
-@unless ($srcDirect)
+@if (! $srcDirect || \App\Support\NoIndexList::hasEpisode($currentEpisode['list_id']))
     {{-- No resolvable player: the page is a placeholder, so keep it out of the
          index (a 200 with nothing to watch reads as a soft 404) while still
          letting crawlers follow through to the series and sibling episodes.
-         It flips back to indexable on its own once PlayerService resolves. --}}
+         It flips back to indexable on its own once PlayerService resolves.
+         Episodes listed in config/noindex.php stay out for good. --}}
     @section('robots', 'noindex,follow')
-@endunless
+@endif
 
 @section('content')
 

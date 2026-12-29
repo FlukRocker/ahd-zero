@@ -15,6 +15,9 @@
 @endphp
 @section('description', \Illuminate\Support\Str::limit($animeDescription, 200, ''))
 @section('og_type', 'video.tv_show')
+@if (\App\Support\NoIndexList::hasAnime($anime['cat_id']))
+    @section('robots', 'noindex,follow')
+@endif
 @if (! empty($anime['cat_image']))
     @section('og_image', $anime['cat_image'])
 @endif

@@ -6,6 +6,7 @@ use App\Models\Anime;
 use App\Models\Episode;
 use App\Models\EpisodePlayerUrl;
 use App\Support\AppUrls;
+use App\Support\NoIndexList;
 use App\Support\Synopsis;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
@@ -112,7 +113,7 @@ class SitemapController extends Controller
                 ->select('cat_id', 'cat_update', 'anime_slug')
                 ->chunkById(1000, function ($animes) use ($baseUrl, $withEpisodes): void {
                     foreach ($animes as $anime) {
-                        if (! isset($withEpisodes[(string) $anime->cat_id])) {
+                        if (! isset($withEpisodes[(string) $anime->cat_id]) || NoIndexList::hasAnime($anime->cat_id)) {
                             continue;
                         }
 
@@ -236,8 +237,9 @@ class SitemapController extends Controller
     /**
      * Episodes with a stored player URL. An episode without one renders
      * noindex (nothing to watch), so listing it in a sitemap only earns a
-     * "submitted URL marked noindex" error. The index counts with this same
-     * query, so the page count and the pages themselves agree.
+     * "submitted URL marked noindex" error; the same goes for the episodes in
+     * config/noindex.php. The index counts with this same query, so the page
+     * count and the pages themselves agree.
      *
      * @return EloquentBuilder<Episode>
      */
@@ -245,6 +247,7 @@ class SitemapController extends Controller
     {
         return Episode::query()
             ->whereNull('deleted_at')
+            ->whereNotIn('list_id', NoIndexList::episodes())
             ->whereExists(fn (Builder $q) => $q->selectRaw('1')
                 ->from('episode_player_urls')
                 ->whereColumn('episode_player_urls.list_id', 'yu_anime_list.list_id')
