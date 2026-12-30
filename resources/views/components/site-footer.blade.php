@@ -1,6 +1,6 @@
 <footer class="relative mt-24 overflow-hidden" style="border-top: 1px solid hsl(var(--border-ahd))">
     <div class="mx-auto max-w-[1440px] px-6 py-14 lg:px-10">
-        <div class="grid grid-cols-2 gap-8 md:grid-cols-5">
+        <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
             <div class="col-span-2">
                 <div class="mb-4 flex items-center gap-2">
                     <img src="/ahd-logo-64.png" alt="" aria-hidden="true"
@@ -16,14 +16,6 @@
                     <li><a href="/category/1" class="u-grow inline-block py-1">ซับไทย</a></li>
                     <li><a href="/category/2" class="u-grow inline-block py-1">พากย์ไทย</a></li>
                     <li><a href="/category/3" class="u-grow inline-block py-1">เดอะมูฟวี่</a></li>
-                </ul>
-            </div>
-            <div>
-                <div class="mb-3 font-mono text-[10px] tracking-[0.22em] uppercase" style="color: hsl(var(--fg-faint))">เรียกดู</div>
-                <ul class="space-y-2 text-[14px]">
-                    <li><a href="/studios" class="u-grow inline-block py-1">สตูดิโอ</a></li>
-                    <li><a href="/voice-actors" class="u-grow inline-block py-1">นักพากย์</a></li>
-                    <li><a href="/staff" class="u-grow inline-block py-1">ทีมงาน</a></li>
                 </ul>
             </div>
             <div>

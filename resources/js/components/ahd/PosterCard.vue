@@ -70,17 +70,11 @@ const srcset = computed(() =>
             </div>
         </div>
         <div class="mt-3">
-            <div class="mb-1 flex items-center gap-2">
-                <span v-if="item.rating" class="rating-pill">
+            <div v-if="item.rating" class="mb-1 flex items-center gap-2">
+                <span class="rating-pill">
                     <StarIcon style="color: hsl(var(--accent))" />
                     {{ item.rating }}
                 </span>
-                <span
-                    v-if="item.kanji"
-                    class="font-mono text-[11px]"
-                    style="color: hsl(var(--fg-faint))"
-                    >{{ item.kanji }}</span
-                >
             </div>
             <div class="font-display text-[20px] leading-tight">
                 {{ item.title }}

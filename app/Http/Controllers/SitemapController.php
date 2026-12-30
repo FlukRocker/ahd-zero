@@ -65,7 +65,7 @@ class SitemapController extends Controller
 
     public function pages(): Response
     {
-        $content = Cache::remember(self::domainKey('sitemap:pages'), 3600, function (): string {
+        $content = Cache::remember(self::domainKey('sitemap:pages:v2'), 3600, function (): string {
             $baseUrl = config('app.url');
 
             $xml = '<?xml version="1.0" encoding="UTF-8"?>';
@@ -75,9 +75,6 @@ class SitemapController extends Controller
             $xml .= "<url><loc>{$baseUrl}/category/1</loc><changefreq>daily</changefreq><priority>0.8</priority></url>";
             $xml .= "<url><loc>{$baseUrl}/category/2</loc><changefreq>daily</changefreq><priority>0.8</priority></url>";
             $xml .= "<url><loc>{$baseUrl}/category/3</loc><changefreq>daily</changefreq><priority>0.8</priority></url>";
-            $xml .= "<url><loc>{$baseUrl}/studios</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>";
-            $xml .= "<url><loc>{$baseUrl}/voice-actors</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>";
-            $xml .= "<url><loc>{$baseUrl}/staff</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>";
 
             $xml .= '</urlset>';
 
@@ -392,11 +389,6 @@ class SitemapController extends Controller
         $content .= "## หมวดหมู่ (Categories)\n\n";
         foreach ([1 => 'อนิเมะซับไทย', 2 => 'อนิเมะพากย์ไทย', 3 => 'อนิเมะเดอะมูฟวี่'] as $id => $label) {
             $content .= "- [{$label}]({$baseUrl}/category/{$id})\n";
-        }
-
-        $content .= "\n## ไดเรกทอรี (Directories)\n\n";
-        foreach (['studios' => 'สตูดิโอ', 'voice-actors' => 'นักพากย์', 'staff' => 'ทีมงาน'] as $path => $label) {
-            $content .= "- [{$label}]({$baseUrl}/{$path})\n";
         }
 
         $content .= "\n## โครงสร้าง URL (URL patterns)\n\n";

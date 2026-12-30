@@ -19,7 +19,7 @@ class ChatBubbleTest extends TestCase
 
     public function test_public_pages_have_a_bubble_that_opens_the_mini_chat(): void
     {
-        $html = $this->get('/studios')->assertOk()->getContent();
+        $html = $this->get('/category/1')->assertOk()->getContent();
 
         $this->assertStringContainsString('data-chat-bubble', $html);
         $this->assertStringContainsString('x-data="chatMini"', $html);

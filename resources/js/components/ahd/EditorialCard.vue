@@ -39,13 +39,6 @@ const srcset = computed(() =>
             <div class="font-display mb-2 text-[26px] leading-[1.05]">
                 {{ item.title }}
             </div>
-            <div
-                v-if="item.kanji"
-                class="mb-3 font-mono text-[11px]"
-                style="color: hsl(var(--fg-muted))"
-            >
-                {{ item.kanji }}
-            </div>
             <p class="mb-auto text-[13px]" style="color: hsl(var(--fg-muted))">
                 <span v-if="item.ep">{{ item.ep }}</span>
             </p>

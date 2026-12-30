@@ -55,7 +55,7 @@ function onKey(e: KeyboardEvent) {
                         ref="input"
                         v-model="q"
                         type="text"
-                        placeholder="ค้นหาอนิเมะ หมวดหมู่ สตูดิโอ…"
+                        placeholder="ค้นหาอนิเมะ หมวดหมู่…"
                         class="flex-1 bg-transparent text-[15px] outline-none"
                     />
                     <span

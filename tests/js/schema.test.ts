@@ -42,16 +42,12 @@ describe('tvSeriesJsonLd', () => {
                 url: '/anime/1',
                 numberOfEpisodes: 12,
                 genre: ['Action', 'Drama'],
-                productionCompany: [{ name: 'Studio X' }],
             }),
         );
 
         expect(data['@type']).toBe('TVSeries');
         expect(data.numberOfEpisodes).toBe(12);
         expect(data.genre).toEqual(['Action', 'Drama']);
-        expect(data.productionCompany).toEqual([
-            { '@type': 'Organization', name: 'Studio X' },
-        ]);
     });
 });
 

@@ -60,7 +60,6 @@ class MultiDomainTest extends TestCase
     {
         for ($i = 0; $i < 60; $i++) {
             DB::table('yu_anime_catagory')->insert(['cat_title' => "Anime {$i}", 'cat_type' => 1, 'cat_update' => now()]);
-            DB::table('studios')->insert(['name' => "Studio {$i}", 'mal_id' => $i + 1]);
         }
 
         foreach ([[self::A, self::B], [self::B, self::A]] as [$own, $other]) {
@@ -76,7 +75,7 @@ class MultiDomainTest extends TestCase
     /** @return array<string, array{string}> */
     public static function listPages(): array
     {
-        return ['home' => ['/'], 'category' => ['/category/1'], 'studios' => ['/studios']];
+        return ['home' => ['/'], 'category' => ['/category/1'], 'search' => ['/search/results?q=Anime']];
     }
 
     public function test_an_unknown_host_gets_the_primary_domain(): void

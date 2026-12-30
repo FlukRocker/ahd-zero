@@ -47,16 +47,11 @@ export function organizationJsonLd(
 
 export interface TvSeriesInput {
     name: string;
-    alternateName?: string | null;
     description?: string | null;
     image?: string | null;
     url: string;
     numberOfEpisodes?: number | null;
-    startDate?: string | null;
-    endDate?: string | null;
     genre?: string[];
-    actor?: Array<{ name: string }>;
-    productionCompany?: Array<{ name: string }>;
 }
 
 export function tvSeriesJsonLd(input: TvSeriesInput) {
@@ -66,24 +61,11 @@ export function tvSeriesJsonLd(input: TvSeriesInput) {
         name: input.name,
         url: absoluteUrl(input.url),
     };
-    if (input.alternateName) payload.alternateName = input.alternateName;
     if (input.description) payload.description = input.description;
     if (input.image) payload.image = input.image;
     if (input.numberOfEpisodes != null)
         payload.numberOfEpisodes = input.numberOfEpisodes;
-    if (input.startDate) payload.startDate = input.startDate;
-    if (input.endDate) payload.endDate = input.endDate;
     if (input.genre?.length) payload.genre = input.genre;
-    if (input.actor?.length)
-        payload.actor = input.actor.map((a) => ({
-            '@type': 'Person',
-            name: a.name,
-        }));
-    if (input.productionCompany?.length)
-        payload.productionCompany = input.productionCompany.map((c) => ({
-            '@type': 'Organization',
-            name: c.name,
-        }));
 
     return {
         type: 'application/ld+json' as const,

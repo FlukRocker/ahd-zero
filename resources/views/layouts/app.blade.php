@@ -58,10 +58,6 @@
          Fonts below do need it, which is why they keep the attribute. --}}
     <link rel="preconnect" href="https://img-cdn.shirokami.me">
     <link rel="preconnect" href="https://img.shirokami.me">
-    {{-- MAL serves the hero/poster artwork that is usually the LCP element on
-         the index and anime pages, and was the one LCP host with no warm
-         connection at all. --}}
-    <link rel="preconnect" href="https://cdn.myanimelist.net">
     <link rel="dns-prefetch" href="https://img-cdn.shirokami.me">
     <link rel="dns-prefetch" href="https://akuma-player.xyz">
 

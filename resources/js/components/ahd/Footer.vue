@@ -10,7 +10,7 @@ const year = new Date().getFullYear();
         style="border-top: 1px solid hsl(var(--border-ahd))"
     >
         <div class="mx-auto max-w-[1440px] px-6 py-14 lg:px-10">
-            <div class="grid grid-cols-2 gap-8 md:grid-cols-5">
+            <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
                 <div class="col-span-2">
                     <div class="mb-4 flex items-center gap-2">
                         <div
@@ -65,27 +65,6 @@ const year = new Date().getFullYear();
                             <Link href="/category/3" class="u-grow"
                                 >เดอะมูฟวี่</Link
                             >
-                        </li>
-                    </ul>
-                </div>
-                <div>
-                    <div
-                        class="mb-3 font-mono text-[10px] tracking-[0.22em] uppercase"
-                        style="color: hsl(var(--fg-faint))"
-                    >
-                        เรียกดู
-                    </div>
-                    <ul class="space-y-2 text-[14px]">
-                        <li>
-                            <Link href="/studios" class="u-grow">สตูดิโอ</Link>
-                        </li>
-                        <li>
-                            <Link href="/voice-actors" class="u-grow"
-                                >นักพากย์</Link
-                            >
-                        </li>
-                        <li>
-                            <Link href="/staff" class="u-grow">ทีมงาน</Link>
                         </li>
                     </ul>
                 </div>

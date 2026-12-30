@@ -38,7 +38,6 @@ class SitemapTest extends TestCase
         $response->assertOk();
         $response->assertSee('/category/1', false);
         $response->assertSee('/category/2', false);
-        $response->assertSee('/studios', false);
     }
 
     private function seedEpisode(?string $watchUrl, string $image = 'https://img.example.com/cover.jpg'): int
@@ -433,7 +432,6 @@ class SitemapTest extends TestCase
         $body = $response->getContent();
         $this->assertStringStartsWith('# ', $body);
         $this->assertStringContainsString('/category/1', $body);
-        $this->assertStringContainsString('/studios', $body);
         $this->assertStringContainsString('/sitemap.xml', $body);
     }
 }

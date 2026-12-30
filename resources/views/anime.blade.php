@@ -31,7 +31,7 @@
     // to plain arrays so empty()/array_slice()/count() behave (an empty
     // Collection object is truthy under empty(), which would render blank
     // sections). Each item inside is already an associative array.
-    foreach (['genres', 'studios', 'producers', 'licensors', 'characters', 'staff', 'episode_list', 'series_anime', 'related_anime'] as $relKey) {
+    foreach (['genres', 'episode_list', 'series_anime'] as $relKey) {
         $anime[$relKey] = collect($anime[$relKey] ?? [])->values()->all();
     }
 
@@ -41,38 +41,13 @@
     $poster = $anime['cover_md'] ?: ($anime['cat_image'] ?? null);
     $seriesCards = CardPresenter::collection($anime['series_anime'] ?? []);
 
-    // Relations only earn a card when we actually host the other title —
-    // related_anime_id is null for MAL entries that aren't in the catalogue,
-    // and a card with nowhere to go is worse than no card. Anything already in
-    // the series rail is dropped so the two rails don't repeat each other.
-    $seriesIds = array_column($seriesCards, 'id');
-    $relatedCards = CardPresenter::collection(
-        collect($anime['related_anime'] ?? [])
-            ->filter(fn (array $r): bool => ! empty($r['related_anime_id'])
-                && (int) $r['related_anime_id'] !== (int) $anime['cat_id']
-                && ! in_array($r['related_anime_id'], $seriesIds))
-            ->unique('related_anime_id')
-            ->map(fn (array $r): array => [
-                'cat_id' => $r['related_anime_id'],
-                'cat_title' => $r['related_title'],
-                'cat_image' => $r['related_image'],
-                'cat_type' => $r['related_cat_type'] ?? null,
-            ])
-            ->values()
-            ->all()
-    );
-
     $tvSeries = Schema::tvSeries([
         'name' => $anime['cat_title'],
-        'alternateName' => $anime['title_japanese'] ?? null,
         'description' => $anime['cat_desc'] ? strip_tags($anime['cat_desc']) : null,
         'image' => $anime['cat_image'] ?? null,
         'url' => '/anime/' . $anime['cat_id'],
         'numberOfEpisodes' => $anime['episodes'] ?? null,
-        'startDate' => $anime['aired_from_iso'] ?? null,
-        'endDate' => $anime['aired_to_iso'] ?? null,
         'genre' => collect($anime['genres'] ?? [])->pluck('name')->all(),
-        'productionCompany' => collect($anime['studios'] ?? [])->map(fn ($s) => ['name' => $s['name']])->all(),
     ]);
 @endphp
 
@@ -110,20 +85,13 @@
                 </div>
             </div>
             <div class="col-span-12 md:col-span-8 lg:col-span-9">
-                @php $metaTop = array_filter([$anime['anime_type'] ?? null, $anime['premiered_season'] ?? null, $anime['premiered_year'] ?? null]); @endphp
-                @if ($metaTop)
-                    <div class="mb-3 font-mono text-[11px] tracking-[0.25em] uppercase" style="color: hsl(var(--fg-muted))">{{ implode(' · ', $metaTop) }}</div>
+                @if (! empty($anime['anime_type']))
+                    <div class="mb-3 font-mono text-[11px] tracking-[0.25em] uppercase" style="color: hsl(var(--fg-muted))">{{ $anime['anime_type'] }}</div>
                 @endif
                 <h1 class="font-display mb-4 leading-[0.95] italic" style="font-size: clamp(42px, 6vw, 72px); text-wrap: balance;">{{ $anime['cat_title'] }}</h1>
-                @if (! empty($anime['title_japanese']))
-                    <div class="font-display mb-6 text-[26px] italic" style="color: hsl(var(--accent))">{{ $anime['title_japanese'] }}</div>
-                @endif
-
                 <div class="mb-6 flex flex-wrap items-center gap-3">
                     @if (! empty($anime['anime_status']))<span class="chip chip-accent font-mono">{{ $anime['anime_status'] }}</span>@endif
                     @if (! empty($anime['episodes']))<span class="chip font-mono">{{ $anime['episodes'] }} EP</span>@endif
-                    @if (! empty($anime['duration']))<span class="chip font-mono">{{ $anime['duration'] }}</span>@endif
-                    @if (! empty($anime['rating']))<span class="chip font-mono">{{ $anime['rating'] }}</span>@endif
                 </div>
 
                 @if (! empty($anime['cat_desc']))
@@ -138,23 +106,11 @@
                     <x-bookmark-button :cat-id="$anime['cat_id']" :bookmarked="$bookmarked" />
                 </div>
 
-                <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-[13px] md:grid-cols-3" style="color: hsl(var(--fg-muted))">
-                    @if (! empty($anime['aired_from']))
-                        <div><dt class="font-mono text-[10px] tracking-widest uppercase opacity-70">ออกอากาศ</dt><dd>{{ $anime['aired_from'] }}@if (! empty($anime['aired_to'])) — {{ $anime['aired_to'] }}@endif</dd></div>
-                    @endif
-                    @if (! empty($anime['broadcast']))
-                        <div><dt class="font-mono text-[10px] tracking-widest uppercase opacity-70">ตารางออกอากาศ</dt><dd>{{ $anime['broadcast'] }}</dd></div>
-                    @endif
-                    @if (! empty($anime['source']))
-                        <div><dt class="font-mono text-[10px] tracking-widest uppercase opacity-70">ต้นฉบับ</dt><dd>{{ $anime['source'] }}</dd></div>
-                    @endif
-                    @if (! empty($anime['studios']))
-                        <div><dt class="font-mono text-[10px] tracking-widest uppercase opacity-70">สตูดิโอ</dt><dd>@foreach ($anime['studios'] as $i => $s)<a href="/studio/{{ $s['id'] }}" class="u-grow">{{ $s['name'] }}</a>@if ($i < count($anime['studios']) - 1), @endif @endforeach</dd></div>
-                    @endif
-                    @if (! empty($anime['genres']))
-                        <div class="col-span-2 md:col-span-3"><dt class="font-mono text-[10px] tracking-widest uppercase opacity-70">หมวดหมู่</dt><dd class="mt-1 flex flex-wrap gap-2">@foreach ($anime['genres'] as $g)<span class="chip font-mono">{{ $g['name'] }}</span>@endforeach</dd></div>
-                    @endif
-                </dl>
+                @if (! empty($anime['genres']))
+                    <dl class="text-[13px]" style="color: hsl(var(--fg-muted))">
+                        <div><dt class="font-mono text-[10px] tracking-widest uppercase opacity-70">หมวดหมู่</dt><dd class="mt-1 flex flex-wrap gap-2">@foreach ($anime['genres'] as $g)<span class="chip font-mono">{{ $g['name'] }}</span>@endforeach</dd></div>
+                    </dl>
+                @endif
             </div>
         </div>
     </section>
@@ -185,45 +141,12 @@
         </section>
     @endif
 
-    {{-- Other seasons sit above the cast: they are the next thing a viewer
-         actually wants after the episode list, and they are internal links to
-         other series pages rather than a leaf listing. --}}
     @if (! empty($seriesCards))
         <section class="mt-20">
             <x-section-header eyebrow="ซีรีส์" title="ภาคอื่นในซีรีส์" />
             <x-rail :items="$seriesCards" />
         </section>
     @endif
-
-    @if (! empty($relatedCards))
-        <section class="mt-20">
-            <x-section-header eyebrow="เกี่ยวข้อง" title="อนิเมะที่เกี่ยวข้อง" />
-            <x-rail :items="$relatedCards" />
-        </section>
-    @endif
-
-    @if (! empty($anime['characters']))
-        <section class="mt-20">
-            <x-section-header eyebrow="นักแสดง" title="ตัวละครและนักพากย์" />
-            <div class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
-                @foreach (array_slice($anime['characters'], 0, 12) as $c)
-                    <div class="flex items-center gap-3 rounded-xl p-3" style="background: hsl(var(--bg-elev)); border: 1px solid hsl(var(--border-ahd));">
-                        @if (! empty($c['image_url']))
-                            <img src="{{ $c['image_url'] }}" alt="{{ $c['name'] }}" class="h-12 w-12 shrink-0 rounded-full object-cover" width="48" height="48" loading="lazy" decoding="async">
-                        @endif
-                        <div class="min-w-0 flex-1">
-                            <div class="truncate font-medium">{{ $c['name'] }}</div>
-                            @if (! empty($c['voice_actor']))
-                                <div class="truncate text-[12px]" style="color: hsl(var(--fg-muted))">พากย์โดย <a href="/voice-actor/{{ $c['voice_actor']['id'] }}" class="u-grow">{{ $c['voice_actor']['name'] }}</a></div>
-                            @endif
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </section>
-    @endif
-
-    <x-theme-songs :opening="$anime['opening_themes']" :ending="$anime['ending_themes']" />
 
     <div id="comments" class="mt-20 mb-20">
         <x-comment-section type="anime" :id="$anime['cat_id']" />

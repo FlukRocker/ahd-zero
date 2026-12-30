@@ -15,7 +15,7 @@
                 x-effect="if (searchOpen) $nextTick(() => $refs.searchInput.focus())"
                 type="text"
                 name="q"
-                placeholder="ค้นหาอนิเมะ หมวดหมู่ สตูดิโอ…"
+                placeholder="ค้นหาอนิเมะ หมวดหมู่…"
                 class="flex-1 bg-transparent text-[15px] outline-none"
                 autocomplete="off"
             >

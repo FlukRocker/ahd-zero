@@ -16,7 +16,7 @@
     $prev = ($curIdx !== false && $curIdx > 0) ? $eps[$curIdx - 1] : null;
     $next = ($curIdx !== false && $curIdx < count($eps) - 1) ? $eps[$curIdx + 1] : null;
 
-    $relatedCards = CardPresenter::collection($relatedAnime ?? []);
+    $latestCards = CardPresenter::collection($latestAnime);
 
     // Server-compute both player URLs (no client base64 needed). Force https so
     // a misconfigured http env can't trigger a mixed-content block.
@@ -182,10 +182,10 @@
          above keeps the full width so its LCP tuning is unaffected. --}}
     <x-content-with-sidebar>
 
-    @if (! empty($relatedCards))
+    @if (! empty($latestCards))
         <section class="mt-8">
-            <x-section-header eyebrow="คุณอาจชอบ" title="อนิเมะที่เกี่ยวข้อง" />
-            <x-rail :items="$relatedCards" />
+            <x-section-header eyebrow="คุณอาจชอบ" title="อนิเมะอัปเดตล่าสุด" />
+            <x-rail :items="$latestCards" />
         </section>
     @endif
 

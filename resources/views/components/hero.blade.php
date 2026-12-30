@@ -8,9 +8,6 @@
         <div class="flex flex-col justify-center">
             <div class="mb-3 font-mono text-[11px] tracking-[0.22em] uppercase" style="color: hsl(var(--accent))">แนะนำ</div>
             <h2 class="font-display text-[40px] leading-none italic md:text-[64px]">{{ $item['title'] }}</h2>
-            @if ($item['kanji'])
-                <div class="mt-3 font-mono text-[13px]" style="color: hsl(var(--fg-faint))">{{ $item['kanji'] }}</div>
-            @endif
             <div class="mt-6 flex items-center gap-3">
                 <a href="{{ $item['href'] }}" class="btn btn-primary">▶ รายชื่อตอน</a>
                 @if ($item['ep'])

@@ -20,23 +20,9 @@ use Override;
  * @property int $cat_type
  * @property \Illuminate\Support\Carbon|null $cat_update
  * @property mixed $cat_disable
- * @property string|null $title_english
- * @property string|null $title_japanese
- * @property string|null $title_synonyms
  * @property string|null $anime_type
  * @property int|null $episodes
  * @property string|null $anime_status
- * @property \Illuminate\Support\Carbon|null $aired_from
- * @property \Illuminate\Support\Carbon|null $aired_to
- * @property string|null $premiered_season
- * @property int|null $premiered_year
- * @property string|null $broadcast
- * @property string|null $source
- * @property string|null $duration
- * @property string|null $rating
- * @property int|null $mal_id
- * @property array<int, string>|null $opening_themes
- * @property array<int, string>|null $ending_themes
  * @property string|null $review_url
  * @property int|null $series_id
  * @property int|null $series_order
@@ -72,23 +58,9 @@ class Anime extends Model
         'cat_type',
         'cat_update',
         'cat_disable',
-        'title_english',
-        'title_japanese',
-        'title_synonyms',
         'anime_type',
         'episodes',
         'anime_status',
-        'aired_from',
-        'aired_to',
-        'premiered_season',
-        'premiered_year',
-        'broadcast',
-        'source',
-        'duration',
-        'rating',
-        'mal_id',
-        'opening_themes',
-        'ending_themes',
         'review_url',
         'series_id',
         'series_order',
@@ -107,12 +79,6 @@ class Anime extends Model
             'cat_type' => 'integer',
             'cat_update' => 'datetime',
             'episodes' => 'integer',
-            'aired_from' => 'date',
-            'aired_to' => 'date',
-            'premiered_year' => 'integer',
-            'mal_id' => 'integer',
-            'opening_themes' => 'array',
-            'ending_themes' => 'array',
             'series_id' => 'integer',
             'series_order' => 'integer',
         ];
@@ -172,61 +138,5 @@ class Anime extends Model
         return $this->belongsToMany(Tag::class, 'taggables', 'taggable_id', 'tag_id')
             ->where('tags.type', 'genre')
             ->wherePivot('taggable_type', self::class);
-    }
-
-    /**
-     * @return BelongsToMany<Studio, $this>
-     */
-    public function studios(): BelongsToMany
-    {
-        return $this->belongsToMany(Studio::class, 'anime_studio', 'anime_id', 'studio_id')
-            ->wherePivot('role', 'studio')
-            ->withPivot('role');
-    }
-
-    /**
-     * @return BelongsToMany<Studio, $this>
-     */
-    public function producers(): BelongsToMany
-    {
-        return $this->belongsToMany(Studio::class, 'anime_studio', 'anime_id', 'studio_id')
-            ->wherePivot('role', 'producer')
-            ->withPivot('role');
-    }
-
-    /**
-     * @return BelongsToMany<Studio, $this>
-     */
-    public function licensors(): BelongsToMany
-    {
-        return $this->belongsToMany(Studio::class, 'anime_studio', 'anime_id', 'studio_id')
-            ->wherePivot('role', 'licensor')
-            ->withPivot('role');
-    }
-
-    /**
-     * @return BelongsToMany<Character, $this>
-     */
-    public function characters(): BelongsToMany
-    {
-        return $this->belongsToMany(Character::class, 'anime_character', 'anime_id', 'character_id')
-            ->withPivot(['voice_actor_id', 'character_role']);
-    }
-
-    /**
-     * @return BelongsToMany<Staff, $this>
-     */
-    public function staff(): BelongsToMany
-    {
-        return $this->belongsToMany(Staff::class, 'anime_staff', 'anime_id', 'staff_id')
-            ->withPivot('position');
-    }
-
-    /**
-     * @return HasMany<AnimeRelation, $this>
-     */
-    public function relations(): HasMany
-    {
-        return $this->hasMany(AnimeRelation::class, 'anime_id', 'cat_id');
     }
 }

@@ -57,12 +57,10 @@ const srcset = computed(() =>
                     {{ item.title }}
                 </div>
                 <div
-                    v-if="item.ep || item.kanji"
+                    v-if="item.ep"
                     class="font-mono text-[12px] opacity-80"
                 >
-                    <span v-if="item.ep">{{ item.ep }}</span>
-                    <span v-if="item.ep && item.kanji"> · </span>
-                    <span v-if="item.kanji">{{ item.kanji }}</span>
+                    {{ item.ep }}
                 </div>
             </div>
         </div>

@@ -57,7 +57,6 @@ const nav = [
     { id: 'sub', label: 'ซับไทย', href: '/category/1' },
     { id: 'dub', label: 'พากย์ไทย', href: '/category/2' },
     { id: 'movies', label: 'เดอะมูฟวี่', href: '/category/3' },
-    { id: 'studios', label: 'สตูดิโอ', href: '/studios' },
     { id: 'fanpage', label: 'แจ้งปัญหา', href: 'https://www.facebook.com/animehdzeroo.v2' },
 ];
 
@@ -153,7 +152,7 @@ function isActive(href: string): boolean {
                         class="text-[13px]"
                         style="color: hsl(var(--fg-faint))"
                     >
-                        ค้นหาอนิเมะ สตูดิโอ นักพากย์…
+                        ค้นหาอนิเมะ…
                     </span>
                     <span
                         class="ml-auto rounded px-1.5 py-0.5 font-mono text-[10px]"

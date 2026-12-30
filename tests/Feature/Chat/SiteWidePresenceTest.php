@@ -141,9 +141,9 @@ class SiteWidePresenceTest extends TestCase
 
     public function test_every_page_for_a_member_emits_the_presence_marker_and_guests_do_not(): void
     {
-        $this->get('/studios')->assertOk()->assertDontSee('ahd-presence', false);
+        $this->get('/category/1')->assertOk()->assertDontSee('ahd-presence', false);
 
-        $this->actingAs($this->member('Aki'), 'member')->get('/studios')->assertOk()->assertSee('name="ahd-presence"', false);
+        $this->actingAs($this->member('Aki'), 'member')->get('/category/1')->assertOk()->assertSee('name="ahd-presence"', false);
     }
 
     public function test_list_entries_carry_the_equipped_name_style_map(): void

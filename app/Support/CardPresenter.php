@@ -26,7 +26,6 @@ class CardPresenter
             'landscape' => self::resolveLandscape($get),
             'tag' => self::resolveTag($get, $catType),
             'ep' => self::resolveEp($get, $catType),
-            'kanji' => (string) ($get('title_japanese') ?? ''),
             'genre' => (string) ($get('anime_type') ?? ''),
             'href' => '/anime/'.$get('cat_id'),
             'cat_type' => $catType,

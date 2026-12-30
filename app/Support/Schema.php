@@ -5,7 +5,7 @@ namespace App\Support;
 class Schema
 {
     /**
-     * @param  array{name:string,alternateName?:?string,description?:?string,image?:?string,url:string,numberOfEpisodes?:?int,startDate?:?string,endDate?:?string,genre?:array<int,string>,actor?:array<int,array{name:string}>,productionCompany?:array<int,array{name:string}>}  $input
+     * @param  array{name:string,description?:?string,image?:?string,url:string,numberOfEpisodes?:?int,genre?:array<int,string>}  $input
      * @return array<string,mixed>
      */
     public static function tvSeries(array $input): array
@@ -17,7 +17,7 @@ class Schema
             'url' => self::absolute($input['url']),
         ];
 
-        foreach (['alternateName', 'description', 'image', 'startDate', 'endDate'] as $key) {
+        foreach (['description', 'image'] as $key) {
             if (! empty($input[$key])) {
                 $payload[$key] = $input[$key];
             }
@@ -27,18 +27,6 @@ class Schema
         }
         if (! empty($input['genre'])) {
             $payload['genre'] = array_values($input['genre']);
-        }
-        if (! empty($input['actor'])) {
-            $payload['actor'] = array_map(
-                fn (array $a) => ['@type' => 'Person', 'name' => $a['name']],
-                $input['actor'],
-            );
-        }
-        if (! empty($input['productionCompany'])) {
-            $payload['productionCompany'] = array_map(
-                fn (array $c) => ['@type' => 'Organization', 'name' => $c['name']],
-                $input['productionCompany'],
-            );
         }
 
         return $payload;

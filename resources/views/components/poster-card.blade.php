@@ -32,9 +32,6 @@
         </div>
     </div>
     <div class="mt-3">
-        @if ($item['kanji'])
-            <div class="mb-1 font-mono text-[11px]" style="color: hsl(var(--fg-faint))">{{ $item['kanji'] }}</div>
-        @endif
         <div class="font-display text-[20px] leading-tight">{{ $item['title'] }}</div>
     </div>
 </a>

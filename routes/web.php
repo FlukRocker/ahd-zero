@@ -14,14 +14,11 @@ use App\Http\Controllers\ChatPresenceController;
 use App\Http\Controllers\ChatStoreController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\StudioController;
-use App\Http\Controllers\VoiceActorController;
 use Illuminate\Support\Facades\Route;
 
 // Sitemap & Robots
@@ -51,16 +48,13 @@ Route::middleware('track')->group(function (): void {
         ->name('anime.episode');
 });
 
-// Directories
-Route::get('/studios', [DirectoryController::class, 'studios'])->name('studios.index');
-Route::get('/voice-actors', [DirectoryController::class, 'voiceActors'])->name('voice-actors.index');
-Route::get('/staff', [DirectoryController::class, 'staff'])->name('staff.index');
-Route::get('/studio/{id}', [StudioController::class, 'show'])
-    ->whereNumber('id')
-    ->name('studio.show');
-Route::get('/voice-actor/{id}', [VoiceActorController::class, 'show'])
-    ->whereNumber('id')
-    ->name('voice-actor.show');
+// The studio, voice actor and staff pages were removed for good. 410 rather
+// than 404 so search engines drop the indexed URLs sooner.
+Route::get('/studios', fn () => abort(410))->name('studios.index');
+Route::get('/voice-actors', fn () => abort(410))->name('voice-actors.index');
+Route::get('/staff', fn () => abort(410))->name('staff.index');
+Route::get('/studio/{id}', fn () => abort(410))->name('studio.show');
+Route::get('/voice-actor/{id}', fn () => abort(410))->name('voice-actor.show');
 
 // Search results page
 Route::get('/search/results', [SearchController::class, 'index'])->name('search.results');

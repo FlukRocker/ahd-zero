@@ -28,13 +28,11 @@ class SchemaTest extends TestCase
             'name' => 'Naruto',
             'url' => '/anime/12',
             'genre' => ['Action'],
-            'productionCompany' => [['name' => 'Pierrot']],
         ]);
 
         $this->assertSame('TVSeries', $t['@type']);
         $this->assertSame('https://anime-hdzero.com/anime/12', $t['url']);
         $this->assertSame(['Action'], $t['genre']);
-        $this->assertSame('Organization', $t['productionCompany'][0]['@type']);
         $this->assertArrayNotHasKey('description', $t);
     }
 

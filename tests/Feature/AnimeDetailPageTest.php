@@ -148,60 +148,43 @@ class AnimeDetailPageTest extends TestCase
         $this->assertStringStartsWith('ดูอนิเมะ ', $title);
     }
 
-    public function test_related_anime_rail_lists_only_titles_we_host(): void
+    public function test_removed_myanimelist_details_are_not_rendered(): void
     {
-        $mk = fn (string $title): int => DB::table('yu_anime_catagory')->insertGetId([
-            'cat_title' => $title, 'cat_type' => 1, 'cat_update' => now(),
+        $mk = fn (array $row): int => DB::table('yu_anime_catagory')->insertGetId($row + [
+            'cat_type' => 1, 'cat_update' => now(),
         ]);
-
-        $anime = $mk('Main Series ซับไทย');
-        $sequel = $mk('Sequel Series ซับไทย');
-
-        DB::table('anime_relations')->insert([
-            // Hosted — earns a card.
-            ['anime_id' => $anime, 'related_anime_id' => $sequel, 'related_mal_id' => 1,
-                'related_title' => 'Sequel Series ซับไทย', 'relation_type' => 'Sequel'],
-            // Not in the catalogue: a card here would link nowhere.
-            ['anime_id' => $anime, 'related_anime_id' => null, 'related_mal_id' => 54857,
-                'related_title' => 'Unhosted Prequel', 'relation_type' => 'Prequel'],
+        $id = $mk([
+            'cat_title' => 'Kept Title',
+            'cat_desc' => '<p>Kept synopsis.</p>',
+            'anime_type' => 'TV',
+            'anime_status' => 'Finished Airing',
+            'episodes' => 24,
+            'title_english' => 'Gone English',
+            'title_japanese' => 'Gone Japanese',
+            'title_synonyms' => 'Gone Synonym',
+            'aired_from' => '2001-02-03',
+            'aired_to' => '2001-04-05',
+            'premiered_season' => 'GoneSeason',
+            'premiered_year' => 2001,
+            'broadcast' => 'Gone Broadcast',
+            'source' => 'Gone Source',
+            'duration' => 'Gone Duration',
+            'rating' => 'Gone Rating',
+            'opening_themes' => json_encode(['Gone Opening']),
+            'ending_themes' => json_encode(['Gone Ending']),
         ]);
+        $related = $mk(['cat_title' => 'Gone Relation']);
+        DB::table('anime_relations')->insert(['anime_id' => $id, 'related_anime_id' => $related, 'relation_type' => 'Sequel']);
+        $studio = DB::table('studios')->insertGetId(['name' => 'Gone Studio']);
+        DB::table('anime_studio')->insert(['anime_id' => $id, 'studio_id' => $studio, 'role' => 'studio']);
 
-        $html = $this->get("/anime/{$anime}")->getContent();
+        $response = $this->get('/anime/'.$id)->assertOk();
 
-        $this->assertStringContainsString('อนิเมะที่เกี่ยวข้อง', $html);
-        $this->assertStringContainsString("/anime/{$sequel}", $html);
-        $this->assertStringNotContainsString('Unhosted Prequel', $html);
-    }
-
-    public function test_related_rail_is_hidden_when_nothing_related_is_hosted(): void
-    {
-        $anime = DB::table('yu_anime_catagory')->insertGetId([
-            'cat_title' => 'Lonely Series ซับไทย', 'cat_type' => 1, 'cat_update' => now(),
-        ]);
-        DB::table('anime_relations')->insert([
-            ['anime_id' => $anime, 'related_anime_id' => null, 'related_mal_id' => 54857,
-                'related_title' => 'Unhosted Prequel', 'relation_type' => 'Prequel'],
-        ]);
-
-        $html = $this->get("/anime/{$anime}")->getContent();
-
-        $this->assertStringNotContainsString('อนิเมะที่เกี่ยวข้อง', $html);
-    }
-
-    public function test_anime_detail_lists_theme_songs_with_their_players(): void
-    {
-        $id = DB::table('yu_anime_catagory')->insertGetId([
-            'cat_title' => 'Jujutsu Kaisen',
-            'cat_type' => 1,
-            'cat_update' => now(),
-            'opening_themes' => json_encode([['name' => 'Kaikai Kitan', 'spotify' => null, 'youtube' => '1tk1pqwrOys']]),
-            'ending_themes' => json_encode(['"Lost in Paradise" by ALI']),
-        ]);
-
-        $response = $this->get('/anime/'.$id);
-
-        $response->assertOk();
-        $response->assertSee('<theme-yt-player video-id="1tk1pqwrOys" song="Kaikai Kitan"></theme-yt-player>', false);
-        $response->assertSee('&quot;Lost in Paradise&quot; by ALI', false);
+        foreach (['Kept Title', 'Kept synopsis.', 'TV', 'Finished Airing', '24 EP', '"numberOfEpisodes":24'] as $kept) {
+            $response->assertSee($kept, false);
+        }
+        foreach (['Gone', '2001', 'alternateName', 'productionCompany', 'startDate', 'endDate', 'หมวดหมู่</dt>'] as $gone) {
+            $response->assertDontSee($gone, false);
+        }
     }
 }

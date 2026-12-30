@@ -12,8 +12,6 @@ export interface AnimeRecord {
     banner_original?: string | null;
     cover_md?: string | null;
     cover_th?: string | null;
-    title_english?: string | null;
-    title_japanese?: string | null;
     anime_type?: string | null;
     anime_status?: string | null;
     episodes?: number | null;
@@ -28,7 +26,6 @@ export interface CardItem {
     landscape: string;
     tag: string | null;
     ep: string;
-    kanji: string;
     genre: string;
     rating: string;
     href: string;
@@ -74,7 +71,6 @@ export function toCardItem(a: AnimeRecord): CardItem {
         landscape: resolveLandscape(a),
         tag: resolveTag(a),
         ep: resolveEp(a),
-        kanji: a.title_japanese || '',
         genre: resolveGenre(a),
         rating: '',
         href: `/anime/${a.cat_id}`,

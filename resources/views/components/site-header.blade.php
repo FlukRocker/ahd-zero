@@ -4,7 +4,6 @@
         ['label' => 'ซับไทย', 'href' => '/category/1'],
         ['label' => 'พากย์ไทย', 'href' => '/category/2'],
         ['label' => 'เดอะมูฟวี่', 'href' => '/category/3'],
-        ['label' => 'สตูดิโอ', 'href' => '/studios'],
         ['label' => 'แชท', 'href' => route('chat.show', [], false)],
         ['label' => 'แจ้งปัญหา', 'href' => 'https://www.facebook.com/animehdzeroo.v2'],
         ['label' => 'ติดต่อโฆษณา', 'href' => 'https://t.me/ahdzero'],
@@ -49,7 +48,7 @@
         <div class="hidden flex-1 justify-center md:flex">
             <button type="button" class="flex w-[340px] items-center gap-3 rounded-full px-4 py-2" style="background: hsl(var(--bg-soft)); border: 1px solid hsl(var(--border-ahd));" @click="searchOpen = true">
                 <x-icon name="search" :size="16" />
-                <span class="text-[13px]" style="color: hsl(var(--fg-faint))">ค้นหาอนิเมะ สตูดิโอ นักพากย์…</span>
+                <span class="text-[13px]" style="color: hsl(var(--fg-faint))">ค้นหาอนิเมะ…</span>
                 <span class="ml-auto rounded px-1.5 py-0.5 font-mono text-[10px]" style="background: hsl(var(--bg-elev)); border: 1px solid hsl(var(--border-ahd));">⌘K</span>
             </button>
         </div>

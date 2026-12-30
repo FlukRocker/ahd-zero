@@ -27,60 +27,14 @@ interface GenreRef {
     slug?: string | null;
 }
 
-interface StudioRef {
-    id: number;
-    name: string;
-}
-
-interface CharacterRef {
-    id: number;
-    name: string;
-    name_japanese?: string | null;
-    image_url?: string | null;
-    role?: string | null;
-    voice_actor?: {
-        id: number;
-        name: string;
-        language?: string | null;
-        image_url?: string | null;
-    } | null;
-}
-
 interface AnimeDetail extends AnimeRecord {
     cat_desc?: string | null;
     banner_original?: string | null;
-    aired_from?: string | null;
-    aired_to?: string | null;
-    aired_from_iso?: string | null;
-    aired_to_iso?: string | null;
     cat_update_iso?: string | null;
-    premiered_season?: string | null;
-    premiered_year?: number | null;
-    broadcast?: string | null;
-    source?: string | null;
-    duration?: string | null;
-    rating?: string | null;
     anime_slug?: string | null;
     genres?: GenreRef[];
-    studios?: StudioRef[];
-    producers?: StudioRef[];
-    licensors?: StudioRef[];
-    characters?: CharacterRef[];
-    staff?: Array<{
-        id: number;
-        name: string;
-        position?: string | null;
-        image_url?: string | null;
-    }>;
     episode_list?: EpisodeRef[];
     series_anime?: AnimeRecord[];
-    related_anime?: Array<{
-        id: number;
-        relation_type?: string | null;
-        related_title?: string | null;
-        related_image?: string | null;
-        related_anime_id?: number | null;
-    }>;
 }
 
 const props = defineProps<{
@@ -109,17 +63,11 @@ useSeo(() => ({
     schema: [
         tvSeriesJsonLd({
             name: props.anime.cat_title,
-            alternateName: props.anime.title_japanese,
             description: props.anime.cat_desc,
             image: props.anime.cat_image,
             url: `/anime/${props.anime.cat_id}`,
             numberOfEpisodes: props.anime.episodes,
-            startDate: props.anime.aired_from_iso ?? undefined,
-            endDate: props.anime.aired_to_iso ?? undefined,
             genre: props.anime.genres?.map((g) => g.name),
-            productionCompany: props.anime.studios?.map((s) => ({
-                name: s.name,
-            })),
         }),
         breadcrumbJsonLd([
             { name: 'หน้าแรก', url: '/' },
@@ -170,19 +118,11 @@ useAutoReveal();
                 </div>
                 <div class="col-span-12 md:col-span-8 lg:col-span-9">
                     <div
-                        v-if="anime.anime_type || anime.premiered_season"
+                        v-if="anime.anime_type"
                         class="mb-3 font-mono text-[11px] tracking-[0.25em] uppercase"
                         style="color: hsl(var(--fg-muted))"
                     >
-                        {{
-                            [
-                                anime.anime_type,
-                                anime.premiered_season,
-                                anime.premiered_year,
-                            ]
-                                .filter(Boolean)
-                                .join(' · ')
-                        }}
+                        {{ anime.anime_type }}
                     </div>
                     <h1
                         class="font-display mb-4 leading-[0.95] italic"
@@ -193,14 +133,6 @@ useAutoReveal();
                     >
                         {{ anime.cat_title }}
                     </h1>
-                    <div
-                        v-if="anime.title_japanese"
-                        class="font-display mb-6 text-[26px] italic"
-                        style="color: hsl(var(--accent))"
-                    >
-                        {{ anime.title_japanese }}
-                    </div>
-
                     <div class="mb-6 flex flex-wrap items-center gap-3">
                         <span
                             v-if="anime.anime_status"
@@ -210,12 +142,6 @@ useAutoReveal();
                         <span v-if="anime.episodes" class="chip font-mono"
                             >{{ anime.episodes }} EP</span
                         >
-                        <span v-if="anime.duration" class="chip font-mono">{{
-                            anime.duration
-                        }}</span>
-                        <span v-if="anime.rating" class="chip font-mono">{{
-                            anime.rating
-                        }}</span>
                     </div>
 
                     <div
@@ -239,78 +165,23 @@ useAutoReveal();
                     </div>
 
                     <dl
-                        class="grid grid-cols-2 gap-x-6 gap-y-3 text-[13px] md:grid-cols-3"
+                        v-if="anime.genres && anime.genres.length"
+                        class="text-[13px]"
                         style="color: hsl(var(--fg-muted))"
                     >
-                        <div v-if="anime.aired_from">
-                            <dt
-                                class="font-mono text-[10px] tracking-widest uppercase opacity-70"
-                            >
-                                ออกอากาศ
-                            </dt>
-                            <dd>
-                                {{ anime.aired_from
-                                }}<span v-if="anime.aired_to">
-                                    — {{ anime.aired_to }}</span
-                                >
-                            </dd>
-                        </div>
-                        <div v-if="anime.broadcast">
-                            <dt
-                                class="font-mono text-[10px] tracking-widest uppercase opacity-70"
-                            >
-                                ตารางออกอากาศ
-                            </dt>
-                            <dd>{{ anime.broadcast }}</dd>
-                        </div>
-                        <div v-if="anime.source">
-                            <dt
-                                class="font-mono text-[10px] tracking-widest uppercase opacity-70"
-                            >
-                                ต้นฉบับ
-                            </dt>
-                            <dd>{{ anime.source }}</dd>
-                        </div>
-                        <div v-if="anime.studios && anime.studios.length">
-                            <dt
-                                class="font-mono text-[10px] tracking-widest uppercase opacity-70"
-                            >
-                                สตูดิโอ
-                            </dt>
-                            <dd>
-                                <template
-                                    v-for="(s, i) in anime.studios"
-                                    :key="s.id"
-                                >
-                                    <Link
-                                        :href="`/studio/${s.id}`"
-                                        class="u-grow"
-                                        >{{ s.name }}</Link
-                                    >
-                                    <span v-if="i < anime.studios!.length - 1"
-                                        >,
-                                    </span>
-                                </template>
-                            </dd>
-                        </div>
-                        <div
-                            v-if="anime.genres && anime.genres.length"
-                            class="col-span-2 md:col-span-3"
+                        <dt
+                            class="font-mono text-[10px] tracking-widest uppercase opacity-70"
                         >
-                            <dt
-                                class="font-mono text-[10px] tracking-widest uppercase opacity-70"
+                            หมวดหมู่
+                        </dt>
+                        <dd class="mt-1 flex flex-wrap gap-2">
+                            <span
+                                v-for="g in anime.genres"
+                                :key="g.id"
+                                class="chip font-mono"
+                                >{{ g.name }}</span
                             >
-                                หมวดหมู่
-                            </dt>
-                            <dd class="mt-1 flex flex-wrap gap-2">
-                                <span
-                                    v-for="g in anime.genres"
-                                    :key="g.id"
-                                    class="chip font-mono"
-                                    >{{ g.name }}</span
-                                >
-                            </dd>
-                        </div>
+                        </dd>
                     </dl>
                 </div>
             </div>
@@ -346,55 +217,6 @@ useAutoReveal();
                     <AhdIcon name="play" :size="14" />
                     <span class="text-[13px]">{{ ep.list_title }}</span>
                 </Link>
-            </div>
-        </section>
-
-        <section
-            v-if="anime.characters && anime.characters.length"
-            class="reveal mx-auto mt-20 max-w-[1440px] px-6 lg:px-10"
-        >
-            <SectionHeader eyebrow="นักแสดง" title="ตัวละครและนักพากย์" />
-            <div
-                class="grid gap-4"
-                style="
-                    grid-template-columns: repeat(
-                        auto-fill,
-                        minmax(260px, 1fr)
-                    );
-                "
-            >
-                <div
-                    v-for="c in anime.characters.slice(0, 12)"
-                    :key="c.id"
-                    class="flex items-center gap-3 rounded-xl p-3"
-                    style="
-                        background: hsl(var(--bg-elev));
-                        border: 1px solid hsl(var(--border-ahd));
-                    "
-                >
-                    <img
-                        v-if="c.image_url"
-                        :src="c.image_url"
-                        :alt="c.name"
-                        class="h-12 w-12 shrink-0 rounded-full object-cover"
-                        loading="lazy"
-                    />
-                    <div class="min-w-0 flex-1">
-                        <div class="truncate font-medium">{{ c.name }}</div>
-                        <div
-                            v-if="c.voice_actor"
-                            class="truncate text-[12px]"
-                            style="color: hsl(var(--fg-muted))"
-                        >
-                            พากย์โดย
-                            <Link
-                                :href="`/voice-actor/${c.voice_actor.id}`"
-                                class="u-grow"
-                                >{{ c.voice_actor.name }}</Link
-                            >
-                        </div>
-                    </div>
-                </div>
             </div>
         </section>
 

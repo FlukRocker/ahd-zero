@@ -54,7 +54,7 @@ const props = defineProps<{
     anime: AnimeSummary;
     currentEpisode: CurrentEpisode;
     episodes: EpisodeItem[];
-    relatedAnime?: AnimeRecord[];
+    latestAnime?: AnimeRecord[];
     adsBanners?: BannerItem[];
     playerAds?: { top: PlayerAdItem | null; bottom: PlayerAdItem | null };
 }>();
@@ -106,7 +106,7 @@ const nextEp = computed(() =>
         : null,
 );
 
-const relatedCards = computed(() => toCardItems(props.relatedAnime));
+const latestCards = computed(() => toCardItems(props.latestAnime));
 
 // iOS Safari resets scroll on Inertia partial reloads even with
 // preserve-scroll — capture window.scrollY pre-visit, restore in onSuccess
@@ -327,11 +327,11 @@ useAutoReveal();
         </section>
 
         <section
-            v-if="relatedCards.length"
+            v-if="latestCards.length"
             class="reveal mx-auto mt-8 max-w-[1440px] px-6 lg:px-10"
         >
-            <SectionHeader eyebrow="คุณอาจชอบ" title="อนิเมะที่เกี่ยวข้อง" />
-            <Rail :items="relatedCards" layout="poster" />
+            <SectionHeader eyebrow="คุณอาจชอบ" title="อนิเมะอัปเดตล่าสุด" />
+            <Rail :items="latestCards" layout="poster" />
         </section>
 
         <section class="mx-auto mt-12 mb-20 max-w-[1440px] px-6 lg:px-10">

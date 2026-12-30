@@ -45,8 +45,6 @@ class NumericRouteConstraintTest extends TestCase
             'anime id with suffix' => ['/anime/901abc'],
             'episode id' => ['/anime/901/episode/abc'],
             'episode anime id' => ['/anime/abc/episode/1'],
-            'studio id' => ['/studio/abc'],
-            'voice actor id' => ['/voice-actor/abc'],
         ];
     }
 
