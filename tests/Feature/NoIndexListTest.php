@@ -19,7 +19,6 @@ class NoIndexListTest extends TestCase
         parent::setUp();
         $this->withoutVite();
         Cache::flush();
-        config(['noindex' => ['anime' => [], 'episodes' => []]]);
     }
 
     /** @return array{int,int,int} */
